@@ -147,7 +147,7 @@ export default function Home() {
             </p>
           </div>
           <noscript>
-            <style>{`.stage .scard,.stage .mark-enter,.stage .stage-glow{animation:none!important}`}</style>
+            <style>{`.stage{--reveal:1!important}.stage .scard,.stage .mark-enter,.stage .stage-glow{animation:none!important}`}</style>
           </noscript>
         </section>
 

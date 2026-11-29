@@ -70,6 +70,7 @@ export default function HeroStage() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
       stage.dataset.in = "1";
+      stage.style.setProperty("--reveal", "1");
       return;
     }
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -86,7 +87,20 @@ export default function HeroStage() {
       lastMove = performance.now();
     };
 
+    // Corner cards are scrubbed by scroll: 0 at the top of the page, 1 after ~40% of a screen.
+    let reveal = -1;
+    const syncReveal = () => {
+      const v = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.4)));
+      const r2 = Math.round(v * 200) / 200;
+      if (r2 !== reveal) {
+        reveal = r2;
+        stage.style.setProperty("--reveal", String(r2));
+      }
+    };
+    syncReveal();
+
     const tick = (now: number) => {
+      syncReveal();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const t = stage.dataset.in ? (now - startAt) / 1000 : 0;

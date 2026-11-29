@@ -284,6 +284,7 @@ a { color: inherit; }
   margin-top: calc(-70 * var(--u));
   overflow: hidden;
   perspective: calc(1400 * var(--u));
+  --reveal: 0; /* set from scroll in HeroStage; the noscript rule shows everything */
   pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
@@ -469,6 +470,22 @@ a { color: inherit; }
 @keyframes sw-track { 0%, 8% { background: rgba(242, 240, 234, 0.16); } 16%, 86% { background: var(--hl-accent); } 94%, 100% { background: rgba(242, 240, 234, 0.16); } }
 @keyframes sw-knob { 0%, 8% { transform: translateX(0); } 16%, 86% { transform: translateX(1.05em); } 94%, 100% { transform: translateX(0); } }
 
+/* Corner cards: hidden at the top of the page, scrubbed in by scroll (--reveal 0→1),
+   each starting a little after the last. Replaces their timed entrance. */
+.pos--lp   { --rs: 0; }
+.pos--app  { --rs: 0.15; }
+.pos--auto { --rs: 0.3; }
+.pos--sec  { --rs: 0.45; }
+.pos--lp, .pos--app, .pos--auto, .pos--sec {
+  --k: clamp(0, calc((var(--reveal) - var(--rs)) * 2.4), 1);
+}
+.stage .pos--lp .scard, .stage .pos--app .scard, .stage .pos--auto .scard, .stage .pos--sec .scard {
+  animation: none;
+  opacity: calc(var(--op, 1) * var(--k));
+  filter: blur(calc((var(--blur, 0) + (1 - var(--k)) * 16) * var(--u)));
+  transform: translateY(calc((1 - var(--k)) * 40 * var(--u))) scale(calc(0.94 + 0.06 * var(--k)));
+}
+
 /* Narrow screens: the scene is cropped by the viewport; cards pull in toward the mark */
 @media (max-width: 640px) {
   .stage { --u: 0.16vw; }
@@ -478,6 +495,7 @@ a { color: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .stage { --reveal: 1; }
   .stage * { animation: none !important; }
   .stage .scard, .stage .mark-enter, .stage .stage-glow { animation: fade-in 300ms ease backwards !important; }
 }
