@@ -1,0 +1,25 @@
+/* HL Stack brand tokens. Load Geist and Geist Mono separately (next/font or Google Fonts). */
+:root {
+  --hl-ink: #0B0B0C;            /* primary dark */
+  --hl-bone: #F2F0EA;           /* primary light */
+  --hl-surface-dark: #161618;
+  --hl-muted-on-dark: #A3A29C;
+  --hl-muted-on-light: #4A4945;
+
+  --hl-blue: #2B59FF;
+  --hl-gold: #E2B04A;           /* alternate accent */
+  --hl-orange: #FF5A1F;         /* alternate accent */
+  --hl-teal: #14B8A6;           /* alternate accent */
+  --hl-accent: var(--hl-blue);
+
+  --hl-font-heading: "Geist", system-ui, sans-serif;
+  --hl-weight-heading: 600;
+  --hl-tracking-heading: -0.03em;
+
+  --hl-font-label: "Geist Mono", ui-monospace, monospace;
+  --hl-weight-label: 500;
+  --hl-tracking-label-tight: 0.12em;
+  --hl-tracking-label-wide: 0.32em;
+
+  --hl-mark-min-size: 24px;
+}
