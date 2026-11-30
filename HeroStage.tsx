@@ -62,21 +62,27 @@ export default function HeroStage() {
       const vh = window.innerHeight;
       // Size unit: as big as the screen allows (matches --u in globals.css).
       const u = vw <= 640 ? vw * 0.00215 : Math.min(1.3, vw / 900, (vh - 80) / 665);
-            const phone = vw <= 640;
-      const cardScale = phone ? (vh < 740 ? 0.68 : 0.86) : 1.15;
+      const phone = vw <= 640;
+      const cardScale = phone ? (vh < 740 ? 0.62 : 0.8) : 1.25;
+      // The logo shrinks while the cards come out, so the cards can be bigger and sit closer.
+      const logoK = phone ? 0.7 : 0.8;
       // The ring is as tight as the sizes allow: just wide enough that the cards clear the
       // logo and each other, so it stays compact on big screens too.
-      const logoHalfW = (phone ? 175 : 250) * 0.5 * u;
+      const logoHalfW = (phone ? 175 : 250) * 0.5 * u * logoK; // size it ends at
       const logoHalfH = logoHalfW * (668 / 640) - (phone ? 0 : 18 * u); // the image has a little empty space at the top
       const cardHalfW = 115 * cardScale * u;
       const cardHalfH = 84 * cardScale * u;
       const gap = (phone ? 12 : 24) * u;
       const rx = phone
-        ? Math.min(vw * 0.3, vw / 2 - cardHalfW - 2)
+        ? Math.min((cardHalfW + 6) / 0.866, (vw / 2 - cardHalfW - 2) / 0.866)
         : Math.max(logoHalfW + cardHalfW + gap, 2 * cardHalfW + 10 * u) / 0.866;
       const centreY = vh / 2 + 32; // middle of the space under the header, where the logo settles
-      const ryNeed = (logoHalfH + cardHalfH + gap) * (phone ? 2 : 1);
-      const ry = Math.min(ryNeed, centreY - 72 - cardHalfH, vh - centreY - 8 - cardHalfH);
+      // Phones: the top card and the side cards overlap sideways, so they must clear each other
+      // vertically. The cards there are taller (bigger text), hence the larger heights.
+      const topH = 100 * cardScale * u;
+      const sideH = 112 * cardScale * u;
+      const ryNeed = phone ? 2 * (topH + sideH + gap) : logoHalfH + cardHalfH + gap;
+      const ry = Math.min(ryNeed, centreY - 72 - (phone ? topH : cardHalfH), vh - centreY - 8 - (phone ? topH : cardHalfH));
 
       // One progress value for the whole move; it is finished a little before the end of
       // the pinned stretch so the final frame holds still for a moment.
@@ -90,7 +96,8 @@ export default function HeroStage() {
       // Logo card: rises from under the hero copy into the centre of the screen.
       const offset = -0.22 * vh * (1 - smooth(approach)) + 32 * smooth(approach); // settles in the middle of the space under the header
       const tiltY = Math.sin((rot * Math.PI) / 180) * 8 * fadeIn;
-      logo.style.transform = `translate(-50%, -50%) translateY(${offset.toFixed(1)}px) rotateY(${tiltY.toFixed(2)}deg)`;
+      const logoScale = 1 - (1 - logoK) * sharp;
+      logo.style.transform = `translate(-50%, -50%) translateY(${offset.toFixed(1)}px) rotateY(${tiltY.toFixed(2)}deg) scale(${logoScale.toFixed(3)})`;
 
       const spread = 0.55 + 0.45 * smooth(g / 0.7);
       cards.forEach((el, i) => {
