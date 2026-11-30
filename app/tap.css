@@ -1,0 +1,72 @@
+/* Tap variant of the hero stage. Reuses the card styles (.scard, .lp, .flow …) from globals.css. */
+.tap {
+  --u: min(1px, 0.1vw, 0.11vh);
+  position: relative;
+  height: clamp(540px, calc(100svh - 80px), 820px);
+  overflow: hidden;
+}
+.tap-cards { position: absolute; inset: 0; pointer-events: none; }
+
+.tap-logo {
+  position: absolute; left: 50%; top: 50%; z-index: 2;
+  width: calc(270 * var(--u));
+  padding: 0; border: 0; background: none; cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 160ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.tap-logo:active { transform: translate(-50%, -50%) scale(0.97); }
+.tap-logo:focus-visible { outline: 2px solid var(--hl-accent); outline-offset: 10px; border-radius: 4px; }
+.tap-logo img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+
+/* The blink: the logo's own shape, filled with the accent colour, fading in and out. */
+.tap-blink {
+  position: absolute; inset: 0;
+  background: var(--hl-accent);
+  -webkit-mask: var(--logo) center / 100% 100% no-repeat;
+  mask: var(--logo) center / 100% 100% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  animation: tap-blink 2.2s ease-in-out 0.8s infinite;
+}
+.tap[data-open] .tap-blink { animation: none; opacity: 0; }
+@keyframes tap-blink { 0%, 100% { opacity: 0; } 35%, 55% { opacity: 0.95; } }
+
+.tap-hint {
+  position: absolute; left: 0; right: 0; top: calc(50% + 190 * var(--u)); margin: 0;
+  text-align: center; z-index: 1;
+  font-family: var(--hl-font-label); font-weight: 500;
+  font-size: max(11px, calc(12 * var(--u)));
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--hl-muted-on-dark);
+  transition: opacity 200ms ease-out;
+}
+.tap[data-open] .tap-hint { opacity: 0; }
+
+/* Cards: hidden behind the logo, then out to their corners, fading in from a blur. */
+.tap .orbit-card {
+  z-index: 1;
+  opacity: 0;
+  filter: blur(calc(10 * var(--u)));
+  transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.5);
+  transition: transform 260ms var(--ease-out), opacity 200ms ease-out, filter 260ms ease-out;
+}
+.tap[data-open] .orbit-card {
+  opacity: 1;
+  filter: none;
+  transform: translate(-50%, -50%) translate3d(var(--x, 0), var(--y, 0), 0) scale(var(--s, 0.9));
+  /* The top card leads; the rest follow in short, shrinking steps. */
+  --d: calc(var(--i) * 70ms - var(--i) * var(--i) * 6ms);
+  transition: transform 700ms var(--ease-out) var(--d), opacity 520ms ease-out var(--d), filter 700ms ease-out var(--d);
+}
+
+@media (max-width: 640px) {
+  .tap { --u: 0.215vw; }
+  .tap .scard { font-size: calc(14 * var(--u)); }
+  .tap-logo { width: calc(175 * var(--u)); }
+  .tap-hint { top: calc(50% + 125 * var(--u)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tap-blink { animation: none; opacity: 0; }
+  .tap .orbit-card, .tap[data-open] .orbit-card { transition: opacity 150ms linear; filter: none; }
+}
