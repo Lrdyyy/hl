@@ -60,16 +60,17 @@ export default function HeroStage() {
     const render = (approach: number, pinned: number) => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const u = vw <= 640 ? vw * 0.00215 : Math.min(1, vw * 0.001, vh * 0.0011);
+      // Size unit: as big as the screen allows (matches --u in globals.css).
+      const u = vw <= 640 ? vw * 0.00215 : Math.min(1.3, vw / 900, (vh - 80) / 665);
             const phone = vw <= 640;
       const cardScale = phone ? (vh < 740 ? 0.68 : 0.86) : 1.15;
       // The ring is as tight as the sizes allow: just wide enough that the cards clear the
       // logo and each other, so it stays compact on big screens too.
       const logoHalfW = (phone ? 175 : 250) * 0.5 * u;
-      const logoHalfH = logoHalfW * (668 / 640);
+      const logoHalfH = logoHalfW * (668 / 640) - (phone ? 0 : 18 * u); // the image has a little empty space at the top
       const cardHalfW = 115 * cardScale * u;
-      const cardHalfH = 78 * cardScale * u;
-      const gap = (phone ? 12 : 26) * u;
+      const cardHalfH = 84 * cardScale * u;
+      const gap = (phone ? 12 : 24) * u;
       const rx = phone
         ? Math.min(vw * 0.3, vw / 2 - cardHalfW - 2)
         : Math.max(logoHalfW + cardHalfW + gap, 2 * cardHalfW + 10 * u) / 0.866;

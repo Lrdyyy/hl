@@ -278,7 +278,7 @@ a { color: inherit; }
    .seq is tall; .seq-pin sticks to the screen while HeroStage.tsx moves the logo card
    and orbits the service cards from scroll. Sizes use --u (1px from 1000px wide up). */
 .seq {
-  --u: min(1px, 0.1vw, 0.11vh);
+  --u: min(1.3px, 0.1111vw, calc((100svh - 80px) / 665));
   position: relative;
   height: 160vh;
 }
