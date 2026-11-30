@@ -60,7 +60,7 @@ function LogoLink({ variant }: { variant: "dark" | "light" }) {
       <img
         src={`/brand/hl-logo-${variant}.webp`}
         alt=""
-        width={483}
+        width={493}
         height={120}
         className="logo"
       />
@@ -138,16 +138,8 @@ export default function Home() {
 
           <HeroStage />
 
-          <div className="container">
-            <p className="tagline enter-fade" style={delay(260)} aria-label="Build, automate, secure, scale">
-              <span>Build <i aria-hidden="true">·</i></span>
-              <span>Automate <i aria-hidden="true">·</i></span>
-              <span>Secure <i aria-hidden="true">·</i></span>
-              <span>Scale</span>
-            </p>
-          </div>
           <noscript>
-            <style>{`.stage{--reveal:1!important}.stage .scard,.stage .mark-enter,.stage .stage-glow{animation:none!important}`}</style>
+            <style>{`.seq{height:auto}.seq-pin{position:relative;height:60vh}.orbit-card{display:none}.logo-card{transform:translate(-50%,-50%)!important}.logo-card-in{animation:none!important}`}</style>
           </noscript>
         </section>
 
