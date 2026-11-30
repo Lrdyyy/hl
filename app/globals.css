@@ -433,3 +433,16 @@ a { color: inherit; }
   .seq-pin { position: relative; height: calc(820 * var(--u)); }
   .seq * { animation: none !important; }
 }
+
+/* AI card: a tiny chat */
+.chat { display: grid; gap: 0.6em; justify-items: start; }
+.bub { padding: 0.65em 0.9em; border-radius: 1em; font-size: 1em; background: rgba(242, 240, 234, 0.08); color: var(--hl-bone); }
+.bub--out { justify-self: end; background: var(--hl-accent); color: #fff; }
+.typing { display: inline-flex; gap: 0.3em; padding: 0.4em 0.2em; }
+.typing i { width: 0.5em; height: 0.5em; border-radius: 50%; background: rgba(242, 240, 234, 0.5); animation: blink 1.4s ease-in-out infinite both; }
+.typing i:nth-child(2) { animation-delay: 0.18s; }
+.typing i:nth-child(3) { animation-delay: 0.36s; }
+/* Chat-with-us card */
+.cta { display: grid; gap: 1em; }
+.cta-t { margin: 0; font-size: 1.15em; font-weight: 600; }
+.cta-btn { background: var(--hl-accent); color: #fff; }

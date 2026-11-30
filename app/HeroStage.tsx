@@ -8,12 +8,16 @@ import { stackedLogo } from "./logoData";
   Scroll sequence (decorative, aria-hidden):
   1. The logo card sits under the hero copy.
   2. Scrolling down, it glides to the centre of the screen and pins there while six
-     service cards fade in around it and orbit clockwise.
-  3. The orbit settles at a fixed angle and stays; the page then scrolls on normally.
-  Scrolling back up plays it in reverse. Reduced motion: a still frame of step 2.
+     cards fade in out of a blur and orbit clockwise.
+  3. The orbit slows and each card stops, sharp, at a corner of the hexagon:
+     Web development on top, Chat with us at the bottom. The page then scrolls on.
+  Scrolling back up plays it in reverse. Reduced motion: the final frame, no motion.
 */
 
 const n = (i: number) => ({ "--n": i }) as CSSProperties;
+// Clockwise slot of each card around the hexagon, 0 = top corner. Card 1 is on top and
+// card 6 is the opposite corner, at the bottom.
+const SLOT = [0, 1, 2, 4, 5, 3];
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => {
   const t = clamp01(v);
@@ -54,30 +58,37 @@ export default function HeroStage() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const u = vw <= 640 ? vw * 0.0016 : Math.min(1, vw * 0.001, vh * 0.0011);
-      const rx = Math.min(vw * 0.36, 520);
-      const ry = Math.min(vh * 0.32, 320);
+      const rx = Math.min(vw * (vw <= 640 ? 0.44 : 0.36), 520);
+      const ry = Math.min(vh * (vw <= 640 ? 0.29 : 0.3), 300);
 
-      const appear = smooth((approach - 0.3) / 0.7);
-      // The orbit turns while scrolling and comes to rest at a fixed angle: the sequence
-      // ends on that frame and the page then scrolls on normally.
-      const angle = approach * 60 + pinned * 240;
+      // One progress value for the whole move; it is finished a little before the end of
+      // the pinned stretch so the final frame holds still for a moment.
+      const g = clamp01((approach * 0.35 + pinned * 0.65) / 0.9);
+      const fadeIn = smooth(g / 0.4);
+      const sharp = smooth(g / 0.85); // 0 = blurred and moving, 1 = sharp and at rest
+      // Remaining turn, in degrees: starts large and eases out to exactly 0, so every
+      // card lands on its corner.
+      const rot = 300 * Math.pow(1 - g, 3);
 
       // Logo card: rises from under the hero copy into the centre of the screen.
       const offset = (-0.22 + 0.22 * smooth(approach)) * vh;
-      const tiltY = Math.sin((angle * Math.PI) / 180) * 8 * appear * (1 - pinned);
+      const tiltY = Math.sin((rot * Math.PI) / 180) * 8 * fadeIn;
       logo.style.transform = `translate(-50%, -50%) translateY(${offset.toFixed(1)}px) rotateY(${tiltY.toFixed(2)}deg)`;
 
-      const spread = 0.55 + 0.45 * appear;
+      const spread = 0.55 + 0.45 * smooth(g / 0.7);
+      const cardScale = vw <= 640 ? 0.6 : 1;
       cards.forEach((el, i) => {
-        const theta = ((-90 + i * 60 + angle) * Math.PI) / 180;
+        const theta = ((-90 + SLOT[i] * 60 - rot) * Math.PI) / 180;
         const x = Math.cos(theta) * rx * spread;
         const y = Math.sin(theta) * ry * spread + offset;
         const depth = Math.sin(theta); // 1 = front (bottom of the ring), -1 = back (top)
         const front = (depth + 1) / 2;
-        const scale = (0.84 + 0.16 * front) * (0.88 + 0.12 * appear);
-        const blur = (1 - front) * 2.5 * u + (1 - appear) * 12 * u;
-        const opacity = appear * (0.55 + 0.45 * front);
-        const turn = -Math.cos(theta) * 16;
+        // Depth shading only while the orbit is moving; at rest every card is equal.
+        const shade = 1 - sharp;
+        const scale = cardScale * (1 - 0.16 * (1 - front) * shade) * (0.88 + 0.12 * fadeIn);
+        const blur = ((1 - front) * 2 * shade + (1 - sharp) * 9) * u;
+        const opacity = fadeIn * (1 - 0.45 * (1 - front) * shade);
+        const turn = -Math.cos(theta) * 16 * shade;
         el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${turn.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
         el.style.opacity = opacity.toFixed(3);
         el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none";
@@ -145,7 +156,7 @@ export default function HeroStage() {
     <div className="seq" ref={seqRef} aria-hidden="true">
       <div className="seq-pin">
         <div className="seq-scene">
-          <Card id="lp" label="Landing page">
+          <Card id="lp" label="Web development">
             <div className="lp">
               <span className="lp-bar" />
               <span className="lp-h" />
@@ -155,11 +166,33 @@ export default function HeroStage() {
             </div>
           </Card>
 
-          <Card id="app" label="Web app">
-            <div className="form">
-              <div className="field"><span>Service</span><b>Repair</b></div>
-              <div className="field"><span>Preferred day</span><b>Tuesday<i className="caret" /></b></div>
-              <span className="form-btn">Request a quote</span>
+          <Card id="auto" label="Automations">
+            <ol className="flow">
+              {["New enquiry", "Reply sent", "Call booked"].map((t, i) => (
+                <li className="node" style={n(i)} key={t}>
+                  <span className="dot" />
+                  {t}
+                </li>
+              ))}
+            </ol>
+          </Card>
+
+          <Card id="cloud" label="Cloud">
+            <div className="sws">
+              {["Hosting", "Backups", "Monitoring"].map((t, i) => (
+                <div className="sw-row" style={n(i)} key={t}>
+                  <span>{t}</span>
+                  <span className="sw" />
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card id="ai" label="AI">
+            <div className="chat">
+              <span className="bub bub--in">Need a repair visit</span>
+              <span className="bub bub--out">Booked for Tuesday</span>
+              <span className="typing"><i /><i /><i /></span>
             </div>
           </Card>
 
@@ -174,37 +207,11 @@ export default function HeroStage() {
             </ul>
           </Card>
 
-          <Card id="auto" label="Automation">
-            <ol className="flow">
-              {["New enquiry", "Reply sent", "Call booked"].map((t, i) => (
-                <li className="node" style={n(i)} key={t}>
-                  <span className="dot" />
-                  {t}
-                </li>
-              ))}
-            </ol>
-          </Card>
-
-          <Card id="sw" label="Follow-ups">
-            <div className="sws">
-              {["Auto-reply", "Reminders", "Review request"].map((t, i) => (
-                <div className="sw-row" style={n(i)} key={t}>
-                  <span>{t}</span>
-                  <span className="sw" />
-                </div>
-              ))}
+          <Card id="chat" label="Chat with us">
+            <div className="cta">
+              <p className="cta-t">For more details</p>
+              <span className="form-btn cta-btn">Start a chat</span>
             </div>
-          </Card>
-
-          <Card id="scale" label="Scale">
-            <ul className="checks checks--slow">
-              {["Build", "Automate", "Secure", "Scale"].map((t, i) => (
-                <li style={n(i)} key={t}>
-                  <span className="ck"><Tick /></span>
-                  {t}
-                </li>
-              ))}
-            </ul>
           </Card>
 
           <div className="logo-card" ref={logoRef}>
