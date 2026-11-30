@@ -280,7 +280,7 @@ a { color: inherit; }
 .seq {
   --u: min(1px, 0.1vw, 0.11vh);
   position: relative;
-  height: 175vh;
+  height: 160vh;
 }
 .seq-pin {
   position: sticky;
@@ -424,7 +424,7 @@ a { color: inherit; }
 
 /* Phones: everything scales up a little so the cards stay readable; the ring is cropped */
 @media (max-width: 640px) {
-  .seq { --u: 0.215vw; height: 175vh; }
+  .seq { --u: 0.215vw; height: 160vh; }
   .seq .scard { font-size: calc(14 * var(--u)); }
   .seq .logo-card { width: calc(175 * var(--u)); }
 }

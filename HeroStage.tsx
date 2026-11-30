@@ -61,8 +61,8 @@ export default function HeroStage() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const u = vw <= 640 ? vw * 0.00215 : Math.min(1, vw * 0.001, vh * 0.0011);
-      const rx = Math.min(vw * (vw <= 640 ? 0.3 : 0.3), 440);
-      const ry = Math.min(vh * (vw <= 640 ? 0.34 : 0.3), vw <= 640 ? 300 : 250);
+      const rx = Math.min(vw * 0.3, 440);
+      const ry = Math.min((vh - 80) * (vw <= 640 ? 0.4 : 0.34), 320);
 
       // One progress value for the whole move; it is finished a little before the end of
       // the pinned stretch so the final frame holds still for a moment.
@@ -71,15 +71,15 @@ export default function HeroStage() {
       const sharp = smooth(g / 0.85); // 0 = blurred and moving, 1 = sharp and at rest
       // Remaining turn, in degrees: starts large and eases out to exactly 0, so every
       // card lands on its corner.
-      const rot = 300 * Math.pow(1 - g, 3);
+      const rot = 100 * Math.pow(1 - g, 3);
 
       // Logo card: rises from under the hero copy into the centre of the screen.
-      const offset = (-0.22 + 0.25 * smooth(approach)) * vh; // settles slightly below centre, clear of the header
+      const offset = -0.22 * vh * (1 - smooth(approach)) + 32 * smooth(approach); // settles in the middle of the space under the header
       const tiltY = Math.sin((rot * Math.PI) / 180) * 8 * fadeIn;
       logo.style.transform = `translate(-50%, -50%) translateY(${offset.toFixed(1)}px) rotateY(${tiltY.toFixed(2)}deg)`;
 
       const spread = 0.55 + 0.45 * smooth(g / 0.7);
-      const cardScale = vw <= 640 ? (vh < 740 ? 0.64 : 0.74) : 0.9;
+      const cardScale = vw <= 640 ? (vh < 740 ? 0.66 : 0.86) : 1.05;
       cards.forEach((el, i) => {
         const theta = ((-90 + SLOT[i] * 60 - rot) * Math.PI) / 180;
         const x = Math.cos(theta) * rx * spread;
