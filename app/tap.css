@@ -43,21 +43,12 @@
 }
 .tap[data-open] .tap-hint { opacity: 0; }
 
-/* Cards: hidden behind the logo, then out to their corners, fading in from a blur. */
+/* Cards: hidden until HeroStageTap.tsx drives them (position, blur and fade all come from one progress value). */
 .tap .orbit-card {
   z-index: 1;
   opacity: 0;
-  filter: blur(calc(10 * var(--u)));
-  transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.5);
-  transition: transform 260ms var(--ease-out), opacity 200ms ease-out, filter 260ms ease-out;
-}
-.tap[data-open] .orbit-card {
-  opacity: 1;
-  filter: none;
-  transform: translate(-50%, -50%) translate3d(var(--x, 0), var(--y, 0), 0) scale(var(--s, 0.9));
-  /* The top card leads; the rest follow in short, shrinking steps. */
-  --d: calc(var(--i) * 70ms - var(--i) * var(--i) * 6ms);
-  transition: transform 700ms var(--ease-out) var(--d), opacity 520ms ease-out var(--d), filter 700ms ease-out var(--d);
+  will-change: transform, opacity, filter;
+  transform: translate(-50%, -50%) scale(0.5);
 }
 
 @media (max-width: 640px) {
@@ -68,5 +59,4 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tap-blink { animation: none; opacity: 0; }
-  .tap .orbit-card, .tap[data-open] .orbit-card { transition: opacity 150ms linear; filter: none; }
 }
