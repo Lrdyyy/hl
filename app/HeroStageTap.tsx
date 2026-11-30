@@ -22,7 +22,7 @@ const stackedLogo = "data:image/webp;base64,UklGRrATAQBXRUJQVlA4WAoAAAAQAAAAfwIA
 const n = (i: number) => ({ "--n": i }) as CSSProperties;
 // Clockwise slot around the hexagon, 0 = top. Card 6 sits opposite card 1.
 const SLOT = [0, 1, 2, 4, 5, 3];
-const DURATION = 1800; // ms for the full move
+const DURATION = 1000; // ms for the full move
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => {
   const t = clamp01(v);
@@ -62,7 +62,7 @@ export default function HeroStageTap() {
     const { rx, ry, s, u } = geo.current;
     const fadeIn = smooth(g / 0.4);
     const sharp = smooth(g / 0.85); // 0 = blurred and moving, 1 = sharp and at rest
-    const rot = 300 * Math.pow(1 - g, 3); // remaining turn in degrees, eases out to exactly 0
+    const rot = 100 * Math.pow(1 - g, 3); // remaining turn in degrees, eases out to exactly 0
     const spread = 0.55 + 0.45 * smooth(g / 0.7);
     const shade = 1 - sharp;
     stage.querySelectorAll<HTMLElement>("[data-orbit]").forEach((el, i) => {
