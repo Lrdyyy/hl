@@ -2,7 +2,8 @@
 .tap {
   --u: min(1px, 0.1vw, 0.11vh);
   position: relative;
-  height: clamp(540px, calc(100svh - 80px), 820px);
+  height: clamp(600px, calc(100svh - 80px), 900px);
+  scroll-margin-top: 72px; /* stops just under the header when it scrolls into view */
   overflow: hidden;
 }
 .tap-cards { position: absolute; inset: 0; pointer-events: none; }

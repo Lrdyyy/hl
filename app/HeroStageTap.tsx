@@ -115,8 +115,8 @@ export default function HeroStageTap() {
       const phone = window.innerWidth <= 640;
       geo.current = {
         rx: Math.min(w * 0.3, 440),
-        ry: Math.min(h * (phone ? 0.37 : 0.36), phone ? 300 : 270),
-        s: phone ? (window.innerHeight < 740 ? 0.64 : 0.74) : 0.9,
+        ry: Math.min(h * (phone ? 0.4 : 0.34), 320),
+        s: phone ? (window.innerHeight < 740 ? 0.66 : 0.86) : 1.05,
         u: phone ? window.innerWidth * 0.00215 : Math.min(1, window.innerWidth * 0.001, window.innerHeight * 0.0011),
       };
       render(gRef.current);
@@ -214,7 +214,7 @@ export default function HeroStageTap() {
           if (next) {
             // Bring the whole stage into view so every card lands on screen.
             const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            stageRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+            stageRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
           }
         }}
         style={{ "--logo": `url(${stackedLogo})` } as CSSProperties}
