@@ -280,7 +280,7 @@ a { color: inherit; }
 .seq {
   --u: min(1px, 0.1vw, 0.11vh);
   position: relative;
-  height: 230vh;
+  height: 175vh;
 }
 .seq-pin {
   position: sticky;
@@ -295,7 +295,7 @@ a { color: inherit; }
 
 .logo-card {
   position: absolute; left: 50%; top: 50%; z-index: 2;
-  width: calc(300 * var(--u));
+  width: calc(270 * var(--u));
   transform: translate(-50%, -50%) translateY(-22vh);
   will-change: transform;
 }
@@ -424,7 +424,7 @@ a { color: inherit; }
 
 /* Phones: everything scales up a little so the cards stay readable; the ring is cropped */
 @media (max-width: 640px) {
-  .seq { --u: 0.16vw; height: 230vh; }
+  .seq { --u: 0.16vw; height: 175vh; }
 }
 
 /* Reduced motion: no pinning or orbit, one still frame (set by HeroStage.tsx) */
