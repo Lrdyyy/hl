@@ -2,13 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { stackedLogo } from "./logoData";
 
 /*
   Scroll sequence (decorative, aria-hidden):
   1. The logo card sits under the hero copy.
   2. Scrolling down, it glides to the centre of the screen and pins there while six
      service cards fade in around it and orbit clockwise.
-  3. Scrolling on, the orbit opens out and fades, the card drops down and the page moves on.
+  3. The orbit settles at a fixed angle and stays; the page then scrolls on normally.
   Scrolling back up plays it in reverse. Reduced motion: a still frame of step 2.
 */
 
@@ -57,15 +58,16 @@ export default function HeroStage() {
       const ry = Math.min(vh * 0.32, 320);
 
       const appear = smooth((approach - 0.3) / 0.7);
-      const exit = smooth((pinned - 0.72) / 0.28);
-      const angle = (approach * 0.25 + pinned) * 300;
+      // The orbit turns while scrolling and comes to rest at a fixed angle: the sequence
+      // ends on that frame and the page then scrolls on normally.
+      const angle = approach * 60 + pinned * 240;
 
-      // Logo card: rises into the centre while approaching, drops away on exit.
-      const offset = (-0.22 + 0.22 * smooth(approach) + 0.32 * exit) * vh;
-      const tiltY = Math.sin((angle * Math.PI) / 180) * 8 * appear;
-      logo.style.transform = `translate(-50%, -50%) translateY(${offset.toFixed(1)}px) rotateY(${tiltY.toFixed(2)}deg) scale(${(1 - 0.06 * exit).toFixed(3)})`;
+      // Logo card: rises from under the hero copy into the centre of the screen.
+      const offset = (-0.22 + 0.22 * smooth(approach)) * vh;
+      const tiltY = Math.sin((angle * Math.PI) / 180) * 8 * appear * (1 - pinned);
+      logo.style.transform = `translate(-50%, -50%) translateY(${offset.toFixed(1)}px) rotateY(${tiltY.toFixed(2)}deg)`;
 
-      const spread = (0.55 + 0.45 * appear) * (1 + 0.35 * exit);
+      const spread = 0.55 + 0.45 * appear;
       cards.forEach((el, i) => {
         const theta = ((-90 + i * 60 + angle) * Math.PI) / 180;
         const x = Math.cos(theta) * rx * spread;
@@ -73,8 +75,8 @@ export default function HeroStage() {
         const depth = Math.sin(theta); // 1 = front (bottom of the ring), -1 = back (top)
         const front = (depth + 1) / 2;
         const scale = (0.84 + 0.16 * front) * (0.88 + 0.12 * appear);
-        const blur = (1 - front) * 2.5 * u + (1 - appear) * 12 * u + exit * 12 * u;
-        const opacity = appear * (1 - exit) * (0.55 + 0.45 * front);
+        const blur = (1 - front) * 2.5 * u + (1 - appear) * 12 * u;
+        const opacity = appear * (0.55 + 0.45 * front);
         const turn = -Math.cos(theta) * 16;
         el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${turn.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
         el.style.opacity = opacity.toFixed(3);
@@ -85,8 +87,8 @@ export default function HeroStage() {
 
     if (reduce) {
       seq.dataset.in = "1";
-      render(1, 0.15);
-      const onResize = () => render(1, 0.15);
+      render(1, 1);
+      const onResize = () => render(1, 1);
       window.addEventListener("resize", onResize);
       return () => window.removeEventListener("resize", onResize);
     }
@@ -208,7 +210,7 @@ export default function HeroStage() {
           <div className="logo-card" ref={logoRef}>
             <div className="logo-card-in">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/hl-logo-stacked.webp" alt="" width={640} height={668} draggable={false} fetchPriority="high" />
+              <img src={stackedLogo} alt="" width={640} height={668} draggable={false} fetchPriority="high" />
             </div>
           </div>
         </div>
