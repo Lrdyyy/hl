@@ -295,19 +295,12 @@ a { color: inherit; }
 
 .logo-card {
   position: absolute; left: 50%; top: 50%; z-index: 2;
-  width: calc(260 * var(--u));
+  width: calc(300 * var(--u));
   transform: translate(-50%, -50%) translateY(-22vh);
   will-change: transform;
 }
 .logo-card-in {
-  aspect-ratio: 300 / 390;
-  box-sizing: border-box;
-  display: grid; place-items: center;
-  padding: calc(40 * var(--u)) calc(34 * var(--u));
-  border-radius: calc(20 * var(--u));
-  background: #0B0B0C;
-  border: max(1px, calc(1 * var(--u))) solid rgba(242, 240, 234, 0.12);
-  box-shadow: 0 calc(30 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, 0.55);
+  /* No panel, border or shadow: the logo is transparent and sits straight on the page. */
   animation: logo-in 900ms var(--ease-out) 150ms backwards paused;
 }
 .logo-card-in img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
