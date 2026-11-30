@@ -1,5 +1,5 @@
 import { contact } from "./site";
-import HeroStage from "./HeroStage";
+import HeroStage from "./HeroStageTap";
 
 const services = [
   {
