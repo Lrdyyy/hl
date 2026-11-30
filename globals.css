@@ -274,88 +274,47 @@ a { color: inherit; }
 .footer-copy { font-size: 14px; color: var(--hl-muted-on-dark); }
 
 
-/* ───────── Hero stage ─────────
-   Everything is sized in --u so the whole composition scales with the viewport
-   (1u = 1px from 1000px wide up). Decorative: pointer-events off, aria-hidden in markup. */
-.stage {
-  --u: min(1px, 0.1vw);
+/* ───────── Hero scroll sequence ─────────
+   .seq is tall; .seq-pin sticks to the screen while HeroStage.tsx moves the logo card
+   and orbits the service cards from scroll. Sizes use --u (1px from 1000px wide up). */
+.seq {
+  --u: min(1px, 0.1vw, 0.11vh);
   position: relative;
-  height: calc(760 * var(--u));
-  margin-top: calc(-70 * var(--u));
+  height: 175vh;
+}
+.seq-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
   overflow: hidden;
   perspective: calc(1400 * var(--u));
-  --reveal: 0; /* set from scroll in HeroStage; the noscript rule shows everything */
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
 }
-.stage-glow {
-  position: absolute;
-  left: 50%; top: 50%;
-  width: calc(1000 * var(--u)); height: calc(1000 * var(--u));
-  margin: calc(-490 * var(--u)) 0 0 calc(-500 * var(--u));
-  background: radial-gradient(closest-side, rgba(242, 240, 234, 0.09), transparent);
-  animation: fade-in 1200ms ease 150ms backwards paused;
-}
-.scene { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.seq-scene { position: absolute; inset: 0; transform-style: preserve-3d; }
 
-/* Entrances wait for data-in (set when the stage scrolls into view) and pause off-screen. */
-.stage[data-in] .stage-glow,
-.stage[data-in] .mark-enter,
-.stage[data-in] .scard { animation-play-state: running; }
-.stage:not([data-in]) .float,
-.stage[data-off] * { animation-play-state: paused !important; }
-
-/* The mark: a front face plus slices behind it for thickness */
-.mark-enter {
-  position: absolute;
-  left: 50%; top: 50%;
-  width: calc(380 * var(--u));
-  margin: calc(-143 * var(--u)) 0 0 calc(-190 * var(--u));
-  transform-style: preserve-3d;
-  animation: mark-in 900ms var(--ease-out) 120ms backwards paused;
-}
-.mark {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 893 / 722;
-  transform-style: preserve-3d;
-  transform: rotateX(3deg) rotateY(-16deg);
+.logo-card {
+  position: absolute; left: 50%; top: 50%; z-index: 2;
+  width: calc(270 * var(--u));
+  transform: translate(-50%, -50%) translateY(-22vh);
   will-change: transform;
 }
-.mark-layer {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%; max-width: none;
-  display: block; user-select: none; -webkit-user-drag: none;
+.logo-card-in {
+  /* No panel, border or shadow: the logo is transparent and sits straight on the page. */
+  animation: logo-in 900ms var(--ease-out) 150ms backwards paused;
 }
-.mark-front { transform: translateZ(calc(16 * var(--u))); }
-@keyframes mark-in { from { opacity: 0; transform: translateY(calc(60 * var(--u))) scale(0.94); } }
+.logo-card-in img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+@keyframes logo-in { from { opacity: 0; transform: translateY(calc(40 * var(--u))) scale(0.96); filter: blur(calc(12 * var(--u))); } }
 
-/* Cards: .pos places and tilts in 3D, .float drifts, .scard is the visible thing */
-.pos {
+.orbit-card {
   position: absolute; left: 50%; top: 50%;
-  width: calc(var(--w) * var(--u));
-  transform-style: preserve-3d;
-  transform:
-    translate3d(calc(-50% + var(--x) * var(--xs, 1) * var(--u)), calc(-50% + var(--y) * var(--u)), calc(var(--z) * var(--u)))
-    rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)) rotateZ(calc(var(--rz, 0) * 1deg));
+  width: calc(230 * var(--u));
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity, filter;
 }
-.float { transform-style: preserve-3d; animation: drift-a var(--fd, 9s) ease-in-out var(--fs, 1.4s) infinite alternate backwards; }
-.float--lp, .float--sec, .float--sw { animation-name: drift-b; }
-.float--toast, .float--scale { animation-name: drift-c; }
-@keyframes drift-a { to { transform: translate3d(calc(4 * var(--u)), calc(-12 * var(--u)), 0); } }
-@keyframes drift-b { to { transform: translate3d(calc(-5 * var(--u)), calc(10 * var(--u)), 0); } }
-@keyframes drift-c { to { transform: translate3d(calc(6 * var(--u)), calc(-7 * var(--u)), 0); } }
-
-/* Depth = distance from the mark: farther cards are smaller (perspective), softer and dimmer.
-   Entrance order follows importance, with delays that shrink (--d). */
-.pos--auto  { --w: 310; --x: -430; --y: 150;  --z: 100;  --rx: 2; --ry: 14;  --rz: 1.5;  --blur: 0;   --op: 1;    --d: 420ms; --fd: 9s;  --fs: 1.4s; }
-.pos--sec   { --w: 310; --x: 445;  --y: 140;  --z: 90;   --rx: 2; --ry: -14; --rz: -1.5; --blur: 0;   --op: 1;    --d: 490ms; --fd: 10s; --fs: 1.7s; }
-.pos--toast { --w: 290; --x: -15;  --y: 300;  --z: 170;  --rx: -3;                       --blur: 0;   --op: 1;    --d: 550ms; --fd: 8s;  --fs: 2s; }
-.pos--lp    { --w: 300; --x: -480; --y: -170; --z: -50;  --rx: 3; --ry: 16;  --rz: -2;   --blur: 1.2; --op: 0.92; --d: 600ms; --fd: 11s; --fs: 1.5s; }
-.pos--app   { --w: 300; --x: 470;  --y: -185; --z: -50;  --rx: 3; --ry: -16; --rz: 2;    --blur: 1.2; --op: 0.92; --d: 640ms; --fd: 10s; --fs: 1.9s; }
-.pos--scale { --w: 250; --x: -650; --y: -10;  --z: -230; --ry: 22;                       --blur: 4;   --op: 0.45; --d: 670ms; --fd: 12s; --fs: 1.6s; }
-.pos--sw    { --w: 250; --x: 655;  --y: -5;   --z: -240; --ry: -22;                      --blur: 4;   --op: 0.4;  --d: 690ms; --fd: 12s; --fs: 2.2s; }
+.seq[data-in] .logo-card-in { animation-play-state: running; }
+.seq[data-off] * { animation-play-state: paused !important; }
 
 .scard {
   font-family: var(--hl-font-heading);
@@ -366,13 +325,6 @@ a { color: inherit; }
   border-radius: 1.3em;
   background: #121214;
   border: max(1px, calc(1 * var(--u))) solid rgba(242, 240, 234, 0.1);
-  opacity: var(--op, 1);
-  filter: blur(calc(var(--blur, 0) * var(--u)));
-  animation: scard-in 800ms var(--ease-out) var(--d, 400ms) backwards paused;
-}
-.pos--auto .scard, .pos--sec .scard, .pos--toast .scard { --rise: 28; }
-@keyframes scard-in {
-  from { opacity: 0; filter: blur(calc(16 * var(--u))); transform: translateY(calc(var(--rise, 12) * var(--u))) scale(0.96); }
 }
 .scard-label {
   margin: 0 0 1.1em;
@@ -470,37 +422,29 @@ a { color: inherit; }
 @keyframes sw-track { 0%, 8% { background: rgba(242, 240, 234, 0.16); } 16%, 86% { background: var(--hl-accent); } 94%, 100% { background: rgba(242, 240, 234, 0.16); } }
 @keyframes sw-knob { 0%, 8% { transform: translateX(0); } 16%, 86% { transform: translateX(1.05em); } 94%, 100% { transform: translateX(0); } }
 
-/* Corner cards: hidden at the top of the page, scrubbed in by scroll (--reveal 0→1),
-   each starting a little after the last. Replaces their timed entrance. */
-.pos--lp   { --rs: 0; }
-.pos--app  { --rs: 0.15; }
-.pos--auto { --rs: 0.3; }
-.pos--sec  { --rs: 0.45; }
-.pos--lp, .pos--app, .pos--auto, .pos--sec {
-  --k: clamp(0, calc((var(--reveal) - var(--rs)) * 2.4), 1);
-}
-.stage .pos--lp .scard, .stage .pos--app .scard, .stage .pos--auto .scard, .stage .pos--sec .scard {
-  animation: none;
-  opacity: calc(var(--op, 1) * var(--k));
-  filter: blur(calc((var(--blur, 0) + (1 - var(--k)) * 16) * var(--u)));
-  transform:
-    translateY(calc((1 - var(--k)) * 40 * var(--u)))
-    rotateY(calc(var(--dir) * (1 - var(--k)) * 80deg))
-    scale(calc(0.94 + 0.06 * var(--k)));
-}
-.pos--lp, .pos--auto { --dir: -1; }
-.pos--app, .pos--sec { --dir: 1; }
-
-/* Narrow screens: the scene is cropped by the viewport; cards pull in toward the mark */
+/* Phones: everything scales up a little so the cards stay readable; the ring is cropped */
 @media (max-width: 640px) {
-  .stage { --u: 0.16vw; }
-  .pos { --xs: 0.62; }
-  .pos--auto, .pos--sec { --z: -30; --blur: 1.5; --op: 0.85; }
-  .pos--toast { --y: 275; --z: 60; }
+  .seq { --u: 0.215vw; height: 175vh; }
+  .seq .scard { font-size: calc(14 * var(--u)); }
+  .seq .logo-card { width: calc(175 * var(--u)); }
 }
 
+/* Reduced motion: no pinning or orbit, one still frame (set by HeroStage.tsx) */
 @media (prefers-reduced-motion: reduce) {
-  .stage { --reveal: 1; }
-  .stage * { animation: none !important; }
-  .stage .scard, .stage .mark-enter, .stage .stage-glow { animation: fade-in 300ms ease backwards !important; }
+  .seq { height: auto; }
+  .seq-pin { position: relative; height: calc(820 * var(--u)); }
+  .seq * { animation: none !important; }
 }
+
+/* AI card: a tiny chat */
+.chat { display: grid; gap: 0.6em; justify-items: start; }
+.bub { padding: 0.65em 0.9em; border-radius: 1em; font-size: 1em; background: rgba(242, 240, 234, 0.08); color: var(--hl-bone); }
+.bub--out { justify-self: end; background: var(--hl-accent); color: #fff; }
+.typing { display: inline-flex; gap: 0.3em; padding: 0.4em 0.2em; }
+.typing i { width: 0.5em; height: 0.5em; border-radius: 50%; background: rgba(242, 240, 234, 0.5); animation: blink 1.4s ease-in-out infinite both; }
+.typing i:nth-child(2) { animation-delay: 0.18s; }
+.typing i:nth-child(3) { animation-delay: 0.36s; }
+/* Chat-with-us card */
+.cta { display: grid; gap: 1em; }
+.cta-t { margin: 0; font-size: 1.15em; font-weight: 600; }
+.cta-btn { background: var(--hl-accent); color: #fff; }
