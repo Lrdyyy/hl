@@ -1,5 +1,9 @@
-import { contact } from "./site";
-import HeroStage from "./HeroStageTap";
+import HeroStage from "./HeroStage";
+
+const contact = {
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null,
+  bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL?.trim() || null,
+};
 
 const services = [
   {

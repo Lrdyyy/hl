@@ -1,9 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { siteUrl } from "./site";
 import "./brand.css";
 import "./globals.css";
+
+function resolveSiteUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
+  if (explicit) return explicit.replace(/\/+$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (vercel) return `https://${vercel}`;
+  return "http://localhost:3000";
+}
+
+const siteUrl = resolveSiteUrl();
 
 // Geist (headings 600, body 400) and Geist Mono (labels 500), self-hosted via next/font/local.
 
