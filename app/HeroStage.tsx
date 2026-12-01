@@ -35,36 +35,99 @@ function Tick() {
   );
 }
 
-const DETAILS: Record<string, { title: string; body: string; points: string[] }> = {
+const P: Record<string, ReactNode> = {
+  monitor: (<><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>),
+  layout: (<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 10v10" /></>),
+  globe: (<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></>),
+  phone: (<><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></>),
+  chart: (<><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>),
+  zap: (<path d="M13 2 4 14h7l-1 8 9-12h-7z" />),
+  inbox: (<><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" /><path d="M3 13h5l1 3h6l1-3h5" /></>),
+  send: (<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" />),
+  calendar: (<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4" /></>),
+  cloud: (<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10a4 4 0 0 1 0 8z" />),
+  server: (<><rect x="3" y="4" width="18" height="7" rx="2" /><rect x="3" y="13" width="18" height="7" rx="2" /><path d="M7 7.5h.01M7 16.5h.01" /></>),
+  database: (<><ellipse cx="12" cy="6" rx="8" ry="3" /><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></>),
+  activity: (<path d="M3 12h4l3-8 4 16 3-8h4" />),
+  spark: (<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />),
+  message: (<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />),
+  clipboard: (<><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4h6v3H9zM9 12h6M9 16h4" /></>),
+  users: (<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2" /></>),
+  shield: (<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" />),
+  shieldcheck: (<><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>),
+  lock: (<><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>),
+  key: (<><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M16 7l3 3M14 9l2 2" /></>),
+};
+
+function Icon({ name }: { name: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {P[name]}
+    </svg>
+  );
+}
+
+const DETAILS: Record<string, { title: string; icon: string; body: string; points: { icon: string; text: string }[] }> = {
   lp: {
     title: "Web development",
-    body: "Fast, focused landing pages for a single service, season or area, made to turn a visit into a call or a booking. Also customer portals, quote tools and internal dashboards built around how your team already works.",
-    points: ["Landing pages", "Customer portals and quote tools", "Internal dashboards"],
+    icon: "monitor",
+    body: "Sites and tools built around how your team already works, made to turn a visit into a call or a booking.",
+    points: [
+      { icon: "layout", text: "Landing pages" },
+      { icon: "globe", text: "Websites" },
+      { icon: "phone", text: "Progressive webapps" },
+      { icon: "chart", text: "Dashboards" },
+    ],
   },
   auto: {
     title: "Automations",
+    icon: "zap",
     body: "Follow-ups, reminders and hand-offs between your tools that run on their own, so fewer leads slip through.",
-    points: ["New enquiry captured", "Reply sent automatically", "Call booked on your calendar"],
+    points: [
+      { icon: "inbox", text: "New enquiry captured" },
+      { icon: "send", text: "Reply sent automatically" },
+      { icon: "calendar", text: "Call booked on your calendar" },
+    ],
   },
   cloud: {
     title: "Cloud",
+    icon: "cloud",
     body: "Hosting, backups and monitoring for your site and tools, set up once and kept running, so you are not chasing an IT contractor.",
-    points: ["Hosting", "Backups", "Monitoring"],
+    points: [
+      { icon: "server", text: "Hosting" },
+      { icon: "database", text: "Backups" },
+      { icon: "activity", text: "Monitoring" },
+    ],
   },
   ai: {
     title: "AI",
+    icon: "spark",
     body: "A chat assistant that handles common enquiries, such as repair visit requests, and moves them toward a booking.",
-    points: ["Answers common questions", "Takes visit requests", "Hands over to your team"],
+    points: [
+      { icon: "message", text: "Answers common questions" },
+      { icon: "clipboard", text: "Takes visit requests" },
+      { icon: "users", text: "Hands over to your team" },
+    ],
   },
   sec: {
     title: "Security",
+    icon: "shield",
     body: "HTTPS, hardened forms and sensible defaults so customer details stay protected from day one.",
-    points: ["HTTPS enforced", "Hardened forms", "Access checks"],
+    points: [
+      { icon: "lock", text: "HTTPS enforced" },
+      { icon: "shieldcheck", text: "Hardened forms" },
+      { icon: "key", text: "Access checks" },
+    ],
   },
   chat: {
     title: "Chat with us",
+    icon: "message",
     body: "Tell us about your company and what you need. We will come back with what we would build and how it would work.",
-    points: ["Web development", "Automations and AI", "Security and cloud"],
+    points: [
+      { icon: "monitor", text: "Web development" },
+      { icon: "zap", text: "Automations and AI" },
+      { icon: "shield", text: "Security and cloud" },
+    ],
   },
 };
 
@@ -85,6 +148,7 @@ function Card({ id, label, onOpen, children }: { id: string; label: string; onOp
       }}
     >
       <div className="scard" aria-hidden="true">
+        <span className="scard-ic"><Icon name={DETAILS[id].icon} /></span>
         <p className="scard-label">{label}</p>
         {children}
       </div>
@@ -321,12 +385,12 @@ export default function HeroStage() {
       >
         {openId && DETAILS[openId] && (
           <div className="svc-body">
-            <p className="svc-eyebrow">Service</p>
+            <span className="svc-ic"><Icon name={DETAILS[openId].icon} /></span>
             <h2 id="svc-title" className="svc-title">{DETAILS[openId].title}</h2>
             <p className="svc-text">{DETAILS[openId].body}</p>
             <ul className="svc-points">
               {DETAILS[openId].points.map((p) => (
-                <li key={p}>{p}</li>
+                <li key={p.text}><Icon name={p.icon} />{p.text}</li>
               ))}
             </ul>
             <div className="svc-actions">
