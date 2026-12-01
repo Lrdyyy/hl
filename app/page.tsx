@@ -5,29 +5,6 @@ const contact = {
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL?.trim() || null,
 };
 
-const services = [
-  {
-    label: "01",
-    title: "Web apps",
-    body: "Customer portals, quote tools and internal dashboards built around how your team already works.",
-  },
-  {
-    label: "02",
-    title: "Landing pages",
-    body: "Fast, focused pages for a single service, season or area, made to turn a visit into a call or a booking.",
-  },
-  {
-    label: "03",
-    title: "Secure web pages",
-    body: "HTTPS, hardened forms and sensible defaults so customer details stay protected from day one.",
-  },
-  {
-    label: "04",
-    title: "Automations",
-    body: "Follow-ups, reminders and hand-offs between your tools that run on their own, so fewer leads slip through.",
-  },
-];
-
 const reasons = [
   {
     title: "Customers search when something breaks",
@@ -115,8 +92,7 @@ export default function Home() {
           <LogoLink variant="dark" />
           <nav aria-label="Main">
             <ul className="nav">
-              <li><a href="#services">Services</a></li>
-              <li><a href="#why">Why it matters</a></li>
+                            <li><a href="#why">Why it matters</a></li>
               <li><a href="#process">Process</a></li>
               <li><a className="btn btn--primary btn--sm" href="#contact">Contact</a></li>
             </ul>
@@ -136,7 +112,7 @@ export default function Home() {
             </p>
             <div className="actions enter-support enter-support--short" style={delay(190)}>
               <a className="btn btn--primary" href="#contact">Start a project</a>
-              <a className="btn btn--ghost" href="#services">See services</a>
+              <a className="btn btn--ghost" href="#process">See the process</a>
             </div>
           </div>
 
@@ -145,22 +121,6 @@ export default function Home() {
           <noscript>
             <style>{`.seq{height:auto}.seq-pin{position:relative;height:60vh}.orbit-card{display:none}.logo-card{transform:translate(-50%,-50%)!important}.logo-card-in{animation:none!important}`}</style>
           </noscript>
-        </section>
-
-        <section id="services" className="section section--bone" aria-labelledby="services-title">
-          <div className="container">
-            <p className="label label--on-light">Services</p>
-            <h2 id="services-title" className="h2">Everything your website needs to do, in one place.</h2>
-            <ul className="grid grid--4">
-              {services.map((s) => (
-                <li key={s.title} className="card">
-                  <span className="card-num">{s.label}</span>
-                  <h3 className="h3">{s.title}</h3>
-                  <p>{s.body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
         </section>
 
         <section id="why" className="section section--surface" aria-labelledby="why-title">

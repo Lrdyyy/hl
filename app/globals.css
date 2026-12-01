@@ -278,9 +278,9 @@ a { color: inherit; }
    .seq is tall; .seq-pin sticks to the screen while HeroStage.tsx moves the logo card
    and orbits the service cards from scroll. Sizes use --u (1px from 1000px wide up). */
 .seq {
-  --u: min(1px, 0.1vw, 0.11vh);
+  --u: min(1.3px, 0.1111vw, calc((100svh - 80px) / 665));
   position: relative;
-  height: 175vh;
+  height: 160vh;
 }
 .seq-pin {
   position: sticky;
@@ -295,7 +295,7 @@ a { color: inherit; }
 
 .logo-card {
   position: absolute; left: 50%; top: 50%; z-index: 2;
-  width: calc(270 * var(--u));
+  width: calc(250 * var(--u));
   transform: translate(-50%, -50%) translateY(-22vh);
   will-change: transform;
 }
@@ -424,7 +424,9 @@ a { color: inherit; }
 
 /* Phones: everything scales up a little so the cards stay readable; the ring is cropped */
 @media (max-width: 640px) {
-  .seq { --u: 0.16vw; height: 175vh; }
+  .seq { --u: 0.215vw; height: 160vh; }
+  .seq .scard { font-size: calc(14 * var(--u)); }
+  .seq .logo-card { width: calc(175 * var(--u)); }
 }
 
 /* Reduced motion: no pinning or orbit, one still frame (set by HeroStage.tsx) */
@@ -446,3 +448,39 @@ a { color: inherit; }
 .cta { display: grid; gap: 1em; }
 .cta-t { margin: 0; font-size: 1.15em; font-weight: 600; }
 .cta-btn { background: var(--hl-accent); color: #fff; }
+
+
+/* Service cards: clickable once the orbit has settled, details open in a dialog. */
+.seq[data-ready] .orbit-card { pointer-events: auto; cursor: pointer; }
+.orbit-card .scard { transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out); }
+.seq[data-ready] .orbit-card:hover .scard { border-color: var(--hl-accent, #2B59FF); }
+.seq[data-ready] .orbit-card:active .scard { transform: scale(0.97); }
+.orbit-card:focus-visible { outline: 2px solid var(--hl-accent, #2B59FF); outline-offset: 4px; border-radius: 1.3em; }
+
+.svc-dialog {
+  width: min(520px, calc(100vw - 32px));
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(242, 240, 234, 0.14);
+  border-radius: 18px;
+  background: #121214;
+  color: var(--hl-bone);
+  text-align: left;
+}
+.svc-dialog::backdrop { background: rgba(10, 10, 11, 0.72); }
+.svc-dialog[open] { animation: svc-in 200ms var(--ease-out); }
+.svc-dialog[open]::backdrop { animation: svc-fade 200ms var(--ease-out); }
+@keyframes svc-in { from { opacity: 0; transform: scale(0.96) translateY(8px); } }
+@keyframes svc-fade { from { opacity: 0; } }
+.svc-body { padding: clamp(22px, 5vw, 32px); }
+.svc-eyebrow { margin: 0 0 8px; font-family: var(--hl-font-label); font-weight: var(--hl-weight-label); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hl-muted-on-dark); }
+.svc-title { margin: 0 0 12px; font-family: var(--hl-font-heading); font-weight: 600; font-size: clamp(24px, 5vw, 30px); line-height: 1.15; }
+.svc-text { margin: 0 0 18px; font-size: 16px; line-height: 1.55; color: var(--hl-muted-on-dark); }
+.svc-points { margin: 0 0 24px; padding: 0; list-style: none; display: grid; gap: 10px; }
+.svc-points li { padding: 12px 14px; border: 1px solid rgba(242, 240, 234, 0.1); border-radius: 10px; font-size: 15px; }
+.svc-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .svc-dialog[open], .svc-dialog[open]::backdrop { animation: none; }
+}
+.svc-actions button.btn { background: transparent; color: var(--hl-bone); border: 2px solid var(--hl-muted-on-dark); cursor: pointer; }
+.svc-actions button.btn:hover { border-color: var(--hl-bone); }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
 // The logo is embedded here so the site never depends on a separate image or data file.
@@ -35,10 +35,56 @@ function Tick() {
   );
 }
 
-function Card({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+const DETAILS: Record<string, { title: string; body: string; points: string[] }> = {
+  lp: {
+    title: "Web development",
+    body: "Fast, focused landing pages for a single service, season or area, made to turn a visit into a call or a booking. Also customer portals, quote tools and internal dashboards built around how your team already works.",
+    points: ["Landing pages", "Customer portals and quote tools", "Internal dashboards"],
+  },
+  auto: {
+    title: "Automations",
+    body: "Follow-ups, reminders and hand-offs between your tools that run on their own, so fewer leads slip through.",
+    points: ["New enquiry captured", "Reply sent automatically", "Call booked on your calendar"],
+  },
+  cloud: {
+    title: "Cloud",
+    body: "Hosting, backups and monitoring for your site and tools, set up once and kept running, so you are not chasing an IT contractor.",
+    points: ["Hosting", "Backups", "Monitoring"],
+  },
+  ai: {
+    title: "AI",
+    body: "A chat assistant that handles common enquiries, such as repair visit requests, and moves them toward a booking.",
+    points: ["Answers common questions", "Takes visit requests", "Hands over to your team"],
+  },
+  sec: {
+    title: "Security",
+    body: "HTTPS, hardened forms and sensible defaults so customer details stay protected from day one.",
+    points: ["HTTPS enforced", "Hardened forms", "Access checks"],
+  },
+  chat: {
+    title: "Chat with us",
+    body: "Tell us about your company and what you need. We will come back with what we would build and how it would work.",
+    points: ["Web development", "Automations and AI", "Security and cloud"],
+  },
+};
+
+function Card({ id, label, onOpen, children }: { id: string; label: string; onOpen: (id: string) => void; children: ReactNode }) {
   return (
-    <div className={`orbit-card orbit-card--${id}`} data-orbit>
-      <div className="scard">
+    <div
+      className={`orbit-card orbit-card--${id}`}
+      data-orbit
+      role="button"
+      tabIndex={-1}
+      aria-label={`${label}: open details`}
+      onClick={() => onOpen(id)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen(id);
+        }
+      }}
+    >
+      <div className="scard" aria-hidden="true">
         <p className="scard-label">{label}</p>
         {children}
       </div>
@@ -49,6 +95,15 @@ function Card({ id, label, children }: { id: string; label: string; children: Re
 export default function HeroStage() {
   const seqRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!d) return;
+    if (openId && !d.open) d.showModal();
+    if (!openId && d.open) d.close();
+  }, [openId]);
 
   useEffect(() => {
     const seq = seqRef.current;
@@ -63,7 +118,7 @@ export default function HeroStage() {
       // Size unit: as big as the screen allows (matches --u in globals.css).
       const u = vw <= 640 ? vw * 0.00215 : Math.min(1.3, vw / 900, (vh - 80) / 665);
       const phone = vw <= 640;
-      const cardScale = phone ? (vh < 740 ? 0.62 : 0.8) : 1.25;
+      const cardScale = phone ? (vh < 740 ? 0.68 : 0.88) : 1.25;
       // The logo shrinks while the cards come out, so the cards can be bigger and sit closer.
       const logoK = phone ? 0.7 : 0.8;
       // The ring is as tight as the sizes allow: just wide enough that the cards clear the
@@ -79,10 +134,10 @@ export default function HeroStage() {
       const centreY = vh / 2 + 32; // middle of the space under the header, where the logo settles
       // Phones: the top card and the side cards overlap sideways, so they must clear each other
       // vertically. The cards there are taller (bigger text), hence the larger heights.
-      const topH = 100 * cardScale * u;
-      const sideH = 112 * cardScale * u;
-      const ryNeed = phone ? 2 * (topH + sideH + gap) : logoHalfH + cardHalfH + gap;
-      const ry = Math.min(ryNeed, centreY - 72 - (phone ? topH : cardHalfH), vh - centreY - 8 - (phone ? topH : cardHalfH));
+      const topH = 205 * cardScale * u;
+      const sideH = 185 * cardScale * u;
+      const ryNeed = phone ? Math.max(topH + sideH + 2 * gap, 2 * (logoHalfH + sideH / 2 + gap)) : logoHalfH + cardHalfH + gap;
+      const ry = Math.min(ryNeed, centreY - 72 - (phone ? topH / 2 : cardHalfH), vh - centreY - 8 - (phone ? topH / 2 : cardHalfH));
 
       // One progress value for the whole move; it is finished a little before the end of
       // the pinned stretch so the final frame holds still for a moment.
@@ -117,6 +172,15 @@ export default function HeroStage() {
         el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none";
         el.style.zIndex = depth > 0 ? "3" : "1";
       });
+      // Once the orbit has settled, the cards become clickable.
+      const ready = g >= 0.985;
+      if (seq.hasAttribute("data-ready") !== ready) {
+        seq.toggleAttribute("data-ready", ready);
+        cards.forEach((el) => {
+          el.tabIndex = ready ? 0 : -1;
+          el.setAttribute("aria-hidden", ready ? "false" : "true");
+        });
+      }
     };
 
     if (reduce) {
@@ -176,10 +240,10 @@ export default function HeroStage() {
   }, []);
 
   return (
-    <div className="seq" ref={seqRef} aria-hidden="true">
+    <div className="seq" ref={seqRef}>
       <div className="seq-pin">
         <div className="seq-scene">
-          <Card id="lp" label="Web development">
+          <Card id="lp" label="Web development" onOpen={setOpenId}>
             <div className="lp">
               <span className="lp-bar" />
               <span className="lp-h" />
@@ -189,7 +253,7 @@ export default function HeroStage() {
             </div>
           </Card>
 
-          <Card id="auto" label="Automations">
+          <Card id="auto" label="Automations" onOpen={setOpenId}>
             <ol className="flow">
               {["New enquiry", "Reply sent", "Call booked"].map((t, i) => (
                 <li className="node" style={n(i)} key={t}>
@@ -200,7 +264,7 @@ export default function HeroStage() {
             </ol>
           </Card>
 
-          <Card id="cloud" label="Cloud">
+          <Card id="cloud" label="Cloud" onOpen={setOpenId}>
             <div className="sws">
               {["Hosting", "Backups", "Monitoring"].map((t, i) => (
                 <div className="sw-row" style={n(i)} key={t}>
@@ -211,7 +275,7 @@ export default function HeroStage() {
             </div>
           </Card>
 
-          <Card id="ai" label="AI">
+          <Card id="ai" label="AI" onOpen={setOpenId}>
             <div className="chat">
               <span className="bub bub--in">Need a repair visit</span>
               <span className="bub bub--out">Booked for Tuesday</span>
@@ -219,7 +283,7 @@ export default function HeroStage() {
             </div>
           </Card>
 
-          <Card id="sec" label="Security">
+          <Card id="sec" label="Security" onOpen={setOpenId}>
             <ul className="checks">
               {["HTTPS enforced", "Hardened forms", "Access checks"].map((t, i) => (
                 <li style={n(i)} key={t}>
@@ -230,14 +294,14 @@ export default function HeroStage() {
             </ul>
           </Card>
 
-          <Card id="chat" label="Chat with us">
+          <Card id="chat" label="Chat with us" onOpen={setOpenId}>
             <div className="cta">
               <p className="cta-t">For more details</p>
               <span className="form-btn cta-btn">Start a chat</span>
             </div>
           </Card>
 
-          <div className="logo-card" ref={logoRef}>
+          <div className="logo-card" ref={logoRef} aria-hidden="true">
             <div className="logo-card-in">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={stackedLogo} alt="" width={640} height={668} draggable={false} fetchPriority="high" />
@@ -245,6 +309,32 @@ export default function HeroStage() {
           </div>
         </div>
       </div>
+      <dialog
+        ref={dialogRef}
+        className="svc-dialog"
+        aria-labelledby="svc-title"
+        onClose={() => setOpenId(null)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setOpenId(null);
+        }}
+      >
+        {openId && DETAILS[openId] && (
+          <div className="svc-body">
+            <p className="svc-eyebrow">Service</p>
+            <h2 id="svc-title" className="svc-title">{DETAILS[openId].title}</h2>
+            <p className="svc-text">{DETAILS[openId].body}</p>
+            <ul className="svc-points">
+              {DETAILS[openId].points.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+            <div className="svc-actions">
+              <a className="btn btn--primary" href="#contact" onClick={() => setOpenId(null)}>Start a project</a>
+              <button type="button" className="btn btn--ghost" onClick={() => setOpenId(null)}>Close</button>
+            </div>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }
