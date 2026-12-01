@@ -7,16 +7,16 @@ const contact = {
 
 const reasons = [
   {
-    title: "Customers search when something breaks",
-    body: "When a system fails, people look for a local company they can trust and call quickly. A clear, fast site makes that call easy.",
+    title: "Customers look you up first",
+    body: "Before they call, visit or buy, people search for you online. A clear, fast site makes the next step easy.",
   },
   {
-    title: "Busy seasons need systems",
-    body: "Peak heating and cooling months bring a rush of enquiries. Automations keep replies, bookings and follow-ups moving while your team is on site.",
+    title: "Busy periods need systems",
+    body: "When enquiries pile up, automations keep replies, bookings and follow-ups moving while your team gets on with the work.",
   },
   {
     title: "Trust is part of the job",
-    body: "You go into people’s homes and businesses. A secure, professional website shows the same care before anyone picks up the phone.",
+    body: "Customers share personal details with you. A secure, professional website shows the same care before anyone gets in touch.",
   },
   {
     title: "One partner, not four",
@@ -125,8 +125,8 @@ export default function Home() {
 
         <section id="why" className="section section--surface" aria-labelledby="why-title">
           <div className="container">
-            <p className="label">Why it matters for AC companies</p>
-            <h2 id="why-title" className="h2">Your website is often the first call you never hear about.</h2>
+            <p className="label">Why it matters</p>
+            <h2 id="why-title" className="h2">Your website is often the first impression you never see.</h2>
             <ul className="grid grid--2">
               {reasons.map((r) => (
                 <li key={r.title} className="reason">
