@@ -137,7 +137,7 @@ const DETAILS: Record<string, { title: string; icon: string; body: string; point
   },
 };
 
-function Card({ id, label, onOpen, children }: { id: string; label: string; onOpen: (id: string) => void; children: ReactNode }) {
+function Card({ id, label, onOpen }: { id: string; label: string; onOpen: (id: string) => void; children?: ReactNode }) {
   return (
     <div
       className={`orbit-card orbit-card--${id}`}
@@ -154,8 +154,9 @@ function Card({ id, label, onOpen, children }: { id: string; label: string; onOp
       }}
     >
       <div className="scard" aria-hidden="true">
-        <div className="scard-head"><span className="scard-ic"><Icon name={DETAILS[id].icon} /></span></div>
-        {children}
+        <p className="scard-label">{label}</p>
+        <div className="scard-glyph"><Icon name={DETAILS[id].icon} /></div>
+        <span className="scard-dot" />
       </div>
     </div>
   );
@@ -187,7 +188,8 @@ export default function HeroStage() {
       // Size unit: as big as the screen allows (matches --u in globals.css).
       const u = vw <= 640 ? vw * 0.00215 : Math.min(1.3, vw / 900, (vh - 80) / 665);
       const phone = vw <= 640;
-      const cardScale = phone ? (vh < 740 ? 0.6 : 0.8) : 1.1;
+      const endOff = phone ? 32 : 18; // where the logo settles, below the screen centre
+      const cardScale = phone ? (vh < 740 ? 0.66 : 0.92) : Math.min(1.15, (vh / 2 - 66 - 34 * u) / 3 / (84 * u));
       // The logo shrinks while the cards come out, so the cards can be bigger and sit closer.
       const logoK = phone ? 0.7 : 0.8;
       // The ring is as tight as the sizes allow: just wide enough that the cards clear the
@@ -200,13 +202,13 @@ export default function HeroStage() {
       const rx = phone
         ? Math.min((cardHalfW + 16) / 0.866, (vw / 2 - cardHalfW - 2) / 0.866)
         : Math.max(logoHalfW + cardHalfW + gap, 2 * cardHalfW + 22 * u) / 0.866;
-      const centreY = vh / 2 + 32; // middle of the space under the header, where the logo settles
+      const centreY = vh / 2 + endOff; // middle of the space under the header, where the logo settles
       // Phones: the top card and the side cards overlap sideways, so they must clear each other
       // vertically. The cards there are taller (bigger text), hence the larger heights.
-      const topH = 205 * cardScale * u;
-      const sideH = 185 * cardScale * u;
-      const ryNeed = phone ? Math.max(topH + sideH + 2 * gap, 2 * (logoHalfH + sideH / 2 + gap)) : logoHalfH + cardHalfH + gap;
-      const ry = Math.min(ryNeed, centreY - 72 - (phone ? topH / 2 : cardHalfH), vh - centreY - 48 - (phone ? topH / 2 : cardHalfH));
+      const topH = 168 * cardScale * u;
+      const sideH = 168 * cardScale * u;
+      const ryNeed = phone ? Math.max(topH + sideH + 2 * gap, 2 * (logoHalfH + sideH / 2 + gap)) : Math.max(logoHalfW * (668 / 640) + cardHalfH + gap, 2 * cardHalfH + gap);
+      const ry = Math.min(ryNeed, centreY - (phone ? 72 : 84) - (phone ? topH / 2 : cardHalfH), vh - centreY - 48 - (phone ? topH / 2 : cardHalfH));
 
       // One progress value for the whole move; it is finished a little before the end of
       // the pinned stretch so the final frame holds still for a moment.
@@ -218,7 +220,7 @@ export default function HeroStage() {
       const rot = 100 * Math.pow(1 - g, 3);
 
       // Logo card: rises from under the hero copy into the centre of the screen.
-      const offset = -0.22 * vh * (1 - smooth(approach)) + 32 * smooth(approach); // settles in the middle of the space under the header
+      const offset = -0.22 * vh * (1 - smooth(approach)) + endOff * smooth(approach); // settles in the middle of the space under the header
       const tiltY = Math.sin((rot * Math.PI) / 180) * 8 * fadeIn;
       const logoScale = 1 - (1 - logoK) * sharp;
       logo.style.transform = `translate(-50%, -50%) translateY(${offset.toFixed(1)}px) rotateY(${tiltY.toFixed(2)}deg) scale(${logoScale.toFixed(3)})`;
@@ -312,63 +314,17 @@ export default function HeroStage() {
     <div className="seq" ref={seqRef}>
       <div className="seq-pin">
         <div className="seq-scene">
-          <Card id="lp" label="Web development" onOpen={setOpenId}>
-            <div className="lp">
-              <span className="lp-bar" />
-              <span className="lp-h" />
-              <span className="lp-h lp-h--s" />
-              <span className="lp-bar lp-bar--s" />
-              <span className="lp-btn">Book a service call</span>
-            </div>
-          </Card>
+          <Card id="lp" label="Web development" onOpen={setOpenId}></Card>
 
-          <Card id="auto" label="Automations" onOpen={setOpenId}>
-            <ol className="flow">
-              {["New enquiry", "Reply sent", "Call booked"].map((t, i) => (
-                <li className="node" style={n(i)} key={t}>
-                  <span className="dot" />
-                  {t}
-                </li>
-              ))}
-            </ol>
-          </Card>
+          <Card id="auto" label="Automations" onOpen={setOpenId}></Card>
 
-          <Card id="cloud" label="Cloud" onOpen={setOpenId}>
-            <div className="sws">
-              {["Hosting", "Backups", "Monitoring"].map((t, i) => (
-                <div className="sw-row" style={n(i)} key={t}>
-                  <span>{t}</span>
-                  <span className="sw" />
-                </div>
-              ))}
-            </div>
-          </Card>
+          <Card id="cloud" label="Cloud" onOpen={setOpenId}></Card>
 
-          <Card id="ai" label="AI" onOpen={setOpenId}>
-            <div className="chat">
-              <span className="bub bub--in">Need a repair visit</span>
-              <span className="bub bub--out">Booked for Tuesday</span>
-              <span className="typing"><i /><i /><i /></span>
-            </div>
-          </Card>
+          <Card id="ai" label="AI" onOpen={setOpenId}></Card>
 
-          <Card id="sec" label="Security" onOpen={setOpenId}>
-            <ul className="checks">
-              {["HTTPS enforced", "Hardened forms", "Access checks"].map((t, i) => (
-                <li style={n(i)} key={t}>
-                  <span className="ck"><Tick /></span>
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </Card>
+          <Card id="sec" label="Security" onOpen={setOpenId}></Card>
 
-          <Card id="chat" label="Chat with us" onOpen={setOpenId}>
-            <div className="cta">
-              <p className="cta-t">For more details</p>
-              <span className="form-btn cta-btn">Start a chat</span>
-            </div>
-          </Card>
+          <Card id="chat" label="Chat with us" onOpen={setOpenId}></Card>
 
           <div className="logo-card" ref={logoRef} aria-hidden="true">
             <div className="logo-card-in">
