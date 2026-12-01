@@ -76,7 +76,7 @@ function Icon({ name }: { name: string }) {
 const DETAILS: Record<string, { title: string; icon: string; body: string; points: { icon: string; text: string }[] }> = {
   lp: {
     title: "Web development",
-    icon: "monitor",
+    icon: "globe",
     body: "Sites and tools built around how your team already works, made to turn a visit into a call or a booking.",
     points: [
       { icon: "layout", text: "Landing pages" },
@@ -154,8 +154,7 @@ function Card({ id, label, onOpen, children }: { id: string; label: string; onOp
       }}
     >
       <div className="scard" aria-hidden="true">
-        <span className="scard-ic"><Icon name={DETAILS[id].icon} /></span>
-        <p className="scard-label">{label}</p>
+        <div className="scard-head"><span className="scard-ic"><Icon name={DETAILS[id].icon} /></span></div>
         {children}
       </div>
     </div>
