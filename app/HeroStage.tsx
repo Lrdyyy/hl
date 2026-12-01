@@ -118,7 +118,7 @@ export default function HeroStage() {
       // Size unit: as big as the screen allows (matches --u in globals.css).
       const u = vw <= 640 ? vw * 0.00215 : Math.min(1.3, vw / 900, (vh - 80) / 665);
       const phone = vw <= 640;
-      const cardScale = phone ? (vh < 740 ? 0.68 : 0.88) : 1.25;
+      const cardScale = phone ? (vh < 740 ? 0.6 : 0.8) : 1.1;
       // The logo shrinks while the cards come out, so the cards can be bigger and sit closer.
       const logoK = phone ? 0.7 : 0.8;
       // The ring is as tight as the sizes allow: just wide enough that the cards clear the
@@ -127,17 +127,17 @@ export default function HeroStage() {
       const logoHalfH = logoHalfW * (668 / 640) - (phone ? 0 : 18 * u); // the image has a little empty space at the top
       const cardHalfW = 115 * cardScale * u;
       const cardHalfH = 84 * cardScale * u;
-      const gap = (phone ? 12 : 24) * u;
+      const gap = (phone ? 18 : 34) * u;
       const rx = phone
-        ? Math.min((cardHalfW + 6) / 0.866, (vw / 2 - cardHalfW - 2) / 0.866)
-        : Math.max(logoHalfW + cardHalfW + gap, 2 * cardHalfW + 10 * u) / 0.866;
+        ? Math.min((cardHalfW + 16) / 0.866, (vw / 2 - cardHalfW - 2) / 0.866)
+        : Math.max(logoHalfW + cardHalfW + gap, 2 * cardHalfW + 22 * u) / 0.866;
       const centreY = vh / 2 + 32; // middle of the space under the header, where the logo settles
       // Phones: the top card and the side cards overlap sideways, so they must clear each other
       // vertically. The cards there are taller (bigger text), hence the larger heights.
       const topH = 205 * cardScale * u;
       const sideH = 185 * cardScale * u;
       const ryNeed = phone ? Math.max(topH + sideH + 2 * gap, 2 * (logoHalfH + sideH / 2 + gap)) : logoHalfH + cardHalfH + gap;
-      const ry = Math.min(ryNeed, centreY - 72 - (phone ? topH / 2 : cardHalfH), vh - centreY - 8 - (phone ? topH / 2 : cardHalfH));
+      const ry = Math.min(ryNeed, centreY - 72 - (phone ? topH / 2 : cardHalfH), vh - centreY - 48 - (phone ? topH / 2 : cardHalfH));
 
       // One progress value for the whole move; it is finished a little before the end of
       // the pinned stretch so the final frame holds still for a moment.
@@ -308,6 +308,7 @@ export default function HeroStage() {
             </div>
           </div>
         </div>
+        <p className="seq-hint" aria-hidden="true"><i />Click on any card</p>
       </div>
       <dialog
         ref={dialogRef}
