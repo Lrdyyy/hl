@@ -525,3 +525,13 @@ a { color: inherit; }
   background: #151518;
   border: max(1.5px, calc(1.6 * var(--u))) solid rgba(242, 240, 234, 0.32);
 }
+
+/* Inner framed panel around each card's icon. */
+.seq .scard-glyph {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 1.5em;
+  border: max(1.5px, calc(1.5 * var(--u))) solid rgba(43, 89, 255, 0.55);
+  border-radius: 0.9em;
+  background: #0f0f12;
+}
