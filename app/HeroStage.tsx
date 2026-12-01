@@ -355,7 +355,7 @@ export default function HeroStage() {
               ))}
             </ul>
             <div className="svc-actions">
-              <a className="btn btn--primary" href="#contact" onClick={() => setOpenId(null)}>Start a project</a>
+              <a className="btn btn--primary" href="#contact" onClick={() => setOpenId(null)}>Chat with us</a>
               <button type="button" className="btn btn--ghost" onClick={() => setOpenId(null)}>Close</button>
             </div>
           </div>
