@@ -53,6 +53,9 @@ const P: Record<string, ReactNode> = {
   message: (<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />),
   clipboard: (<><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4h6v3H9zM9 12h6M9 16h4" /></>),
   users: (<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2" /></>),
+  bot: (<><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4M9 13v1.5M15 13v1.5M2 13v3M22 13v3" /><circle cx="12" cy="3.5" r="1" /></>),
+  workflow: (<><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="15" y="15" width="6" height="6" rx="1.5" /><path d="M9 6h3a3 3 0 0 1 3 3v6" /></>),
+  contact: (<><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="11" r="2.5" /><path d="M5.5 17c.5-2 1.9-3 3.5-3s3 1 3.5 3M15 9.5h3M15 13h3" /></>),
   shield: (<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" />),
   shieldcheck: (<><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>),
   lock: (<><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>),
@@ -84,9 +87,9 @@ const DETAILS: Record<string, { title: string; icon: string; body: string; point
     icon: "zap",
     body: "Follow-ups, reminders and hand-offs between your tools that run on their own, so fewer leads slip through.",
     points: [
-      { icon: "inbox", text: "New enquiry captured" },
-      { icon: "send", text: "Reply sent automatically" },
-      { icon: "calendar", text: "Call booked on your calendar" },
+      { icon: "clipboard", text: "Business process automation" },
+      { icon: "workflow", text: "Workflow automation" },
+      { icon: "contact", text: "CRM automation" },
     ],
   },
   cloud: {
@@ -102,11 +105,11 @@ const DETAILS: Record<string, { title: string; icon: string; body: string; point
   ai: {
     title: "AI",
     icon: "spark",
-    body: "A chat assistant that handles common enquiries, such as repair visit requests, and moves them toward a booking.",
+    body: "AI that takes routine enquiries and tasks off your team's plate.",
     points: [
-      { icon: "message", text: "Answers common questions" },
-      { icon: "clipboard", text: "Takes visit requests" },
-      { icon: "users", text: "Hands over to your team" },
+      { icon: "message", text: "AI chatbots" },
+      { icon: "zap", text: "AI automations" },
+      { icon: "bot", text: "AI agents" },
     ],
   },
   sec: {
