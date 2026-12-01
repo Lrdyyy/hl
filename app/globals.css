@@ -519,3 +519,9 @@ a { color: inherit; }
 .svc-ic { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 50%; background: rgba(43, 89, 255, 0.16); color: #7f9bff; font-size: 22px; }
 .svc-points li { display: flex; align-items: center; gap: 12px; }
 .svc-points li svg { flex: none; width: 20px; height: 20px; color: #7f9bff; }
+
+/* Clear card borders so the cards read as solid panels. */
+.seq .scard {
+  background: #151518;
+  border: max(1.5px, calc(1.6 * var(--u))) solid rgba(242, 240, 234, 0.32);
+}
