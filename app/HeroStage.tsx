@@ -189,7 +189,7 @@ export default function HeroStage() {
       const u = vw <= 640 ? vw * 0.00215 : Math.min(1.3, vw / 900, (vh - 80) / 665);
       const phone = vw <= 640;
       const endOff = phone ? 32 : 18; // where the logo settles, below the screen centre
-      const cardScale = phone ? (vh < 740 ? 0.58 : 0.82) : Math.min(1.15, (vh / 2 - 66 - 34 * u) / 3 / (84 * u));
+      const cardScale = phone ? (vh < 740 ? 0.5 : 0.56) : Math.min(1.15, (vh / 2 - 66 - 34 * u) / 3 / (84 * u));
       // The logo shrinks while the cards come out, so the cards can be bigger and sit closer.
       const logoK = phone ? 0.7 : 0.8;
       // The ring is as tight as the sizes allow: just wide enough that the cards clear the
@@ -200,14 +200,14 @@ export default function HeroStage() {
       const cardHalfH = 84 * cardScale * u;
       const gap = (phone ? 18 : 34) * u;
       const rx = phone
-        ? Math.min((cardHalfW + 16) / 0.866, (vw / 2 - cardHalfW - 2) / 0.866)
+        ? Math.min((2 * cardHalfW + 16 * u) / 0.866, (vw / 2 - cardHalfW - 4) / 0.866)
         : Math.max(logoHalfW + cardHalfW + gap, 2 * cardHalfW + 22 * u) / 0.866;
       const centreY = vh / 2 + endOff; // middle of the space under the header, where the logo settles
       // Phones: the top card and the side cards overlap sideways, so they must clear each other
       // vertically. The cards there are taller (bigger text), hence the larger heights.
       const topH = 168 * cardScale * u;
       const sideH = 168 * cardScale * u;
-      const ryNeed = phone ? Math.max(topH + sideH + 2 * gap, 2 * (logoHalfH + sideH / 2 + gap)) : Math.max(logoHalfW * (668 / 640) + cardHalfH + gap, 2 * cardHalfH + gap);
+      const ryNeed = phone ? Math.max(2 * cardHalfH + gap, logoHalfH + cardHalfH + gap) + 12 * u : Math.max(logoHalfW * (668 / 640) + cardHalfH + gap, 2 * cardHalfH + gap);
       const ry = Math.min(ryNeed, centreY - (phone ? 72 : 84) - (phone ? topH / 2 : cardHalfH), vh - centreY - (phone ? 64 : 48) - (phone ? topH / 2 : cardHalfH));
 
       // One progress value for the whole move; it is finished a little before the end of
