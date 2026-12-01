@@ -56,6 +56,9 @@ const P: Record<string, ReactNode> = {
   bot: (<><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4M9 13v1.5M15 13v1.5M2 13v3M22 13v3" /><circle cx="12" cy="3.5" r="1" /></>),
   workflow: (<><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="15" y="15" width="6" height="6" rx="1.5" /><path d="M9 6h3a3 3 0 0 1 3 3v6" /></>),
   contact: (<><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="11" r="2.5" /><path d="M5.5 17c.5-2 1.9-3 3.5-3s3 1 3.5 3M15 9.5h3M15 13h3" /></>),
+  upload: (<><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10a4 4 0 0 1 0 8" /><path d="M12 20v-8M9 15l3-3 3 3" /></>),
+  target: (<><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3.5" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></>),
+  doc: (<><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4M9 12h6M9 16h6" /></>),
   shield: (<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" />),
   shieldcheck: (<><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>),
   lock: (<><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>),
@@ -95,11 +98,11 @@ const DETAILS: Record<string, { title: string; icon: string; body: string; point
   cloud: {
     title: "Cloud",
     icon: "cloud",
-    body: "Hosting, backups and monitoring for your site and tools, set up once and kept running, so you are not chasing an IT contractor.",
+    body: "Hosting, deployment and security for your site and tools, set up once and kept running, so you are not chasing an IT contractor.",
     points: [
-      { icon: "server", text: "Hosting" },
-      { icon: "database", text: "Backups" },
-      { icon: "activity", text: "Monitoring" },
+      { icon: "server", text: "Cloud hosting" },
+      { icon: "upload", text: "Cloud deployment" },
+      { icon: "shieldcheck", text: "Cloud security" },
     ],
   },
   ai: {
@@ -115,11 +118,11 @@ const DETAILS: Record<string, { title: string; icon: string; body: string; point
   sec: {
     title: "Security",
     icon: "shield",
-    body: "HTTPS, hardened forms and sensible defaults so customer details stay protected from day one.",
+    body: "Policies, threat awareness and access control so customer details stay protected from day one.",
     points: [
-      { icon: "lock", text: "HTTPS enforced" },
-      { icon: "shieldcheck", text: "Hardened forms" },
-      { icon: "key", text: "Access checks" },
+      { icon: "doc", text: "Security policies" },
+      { icon: "target", text: "Threat mapping" },
+      { icon: "key", text: "IAM" },
     ],
   },
   chat: {
