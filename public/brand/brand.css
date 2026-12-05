@@ -10,7 +10,9 @@
   --hl-gold: #E2B04A;           /* alternate accent */
   --hl-orange: #FF5A1F;         /* alternate accent */
   --hl-teal: #14B8A6;           /* alternate accent */
-  --hl-accent: var(--hl-blue);
+  --hl-cyan: #67E8F9;           /* ice cyan, primary accent */
+  --hl-accent: var(--hl-cyan);
+  --hl-cta: #22D3EE;            /* electric cyan, buttons only */
 
   --hl-font-heading: "Geist", system-ui, sans-serif;
   --hl-weight-heading: 600;
