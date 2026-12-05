@@ -135,7 +135,7 @@ export default function Home() {
               Your one-stop digital agency.
             </h1>
             <p className="subhead enter-support" style={delay(140)}>
-              Your <span className="em-word">Partner</span>, in all things <span className="em-word">Digital</span>
+              Your <span className="em-word">Partner</span> in all things <span className="em-word">Digital</span>
             </p>
           </div>
 
