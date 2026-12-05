@@ -100,7 +100,7 @@ a { color: inherit; }
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms var(--ease-out);
 }
 .btn:active { transform: scale(0.97); }
-.btn--primary { background: var(--hl-accent); color: var(--hl-bone); border-color: var(--hl-accent); }
+.btn--primary { background: var(--hl-cta); color: var(--hl-ink); border-color: var(--hl-cta); }
 .btn--ghost { color: var(--hl-bone); border-color: var(--hl-muted-on-dark); }
 @media (hover: hover) and (pointer: fine) {
   .btn--primary:hover { background: var(--hl-bone); color: var(--hl-ink); border-color: var(--hl-bone); }
@@ -374,7 +374,7 @@ a { color: inherit; }
 .dot { width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--hl-accent); animation: dot-on 6s ease-in-out calc(var(--n) * 1.2s + 1.6s) infinite both; }
 @keyframes node-on {
   0%, 4% { border-color: rgba(242, 240, 234, 0.1); background: rgba(242, 240, 234, 0.03); }
-  12%, 78% { border-color: rgba(43, 89, 255, 0.7); background: rgba(43, 89, 255, 0.12); }
+  12%, 78% { border-color: rgba(103, 232, 249, 0.7); background: rgba(103, 232, 249, 0.12); }
   90%, 100% { border-color: rgba(242, 240, 234, 0.1); background: rgba(242, 240, 234, 0.03); }
 }
 @keyframes dot-on { 0%, 4% { background: rgba(242, 240, 234, 0.25); } 12%, 78% { background: var(--hl-accent); } 90%, 100% { background: rgba(242, 240, 234, 0.25); } }
@@ -385,7 +385,7 @@ a { color: inherit; }
 .checks li { display: flex; align-items: center; gap: 0.8em; padding: 0.4em 0; }
 .ck {
   width: 1.4em; height: 1.4em; flex: none; padding: 0.15em; border-radius: 0.4em;
-  display: grid; place-items: center; color: var(--hl-bone);
+  display: grid; place-items: center; color: var(--hl-ink);
   background: var(--hl-accent); border: 1px solid var(--hl-accent);
   animation: ck-box var(--cp) ease-in-out calc(var(--n) * 0.55s + 1.8s) infinite both;
 }
@@ -439,7 +439,7 @@ a { color: inherit; }
 /* AI card: a tiny chat */
 .chat { display: grid; gap: 0.6em; justify-items: start; }
 .bub { padding: 0.65em 0.9em; border-radius: 1em; font-size: 1em; background: rgba(242, 240, 234, 0.08); color: var(--hl-bone); }
-.bub--out { justify-self: end; background: var(--hl-accent); color: #fff; }
+.bub--out { justify-self: end; background: var(--hl-accent); color: var(--hl-ink); }
 .typing { display: inline-flex; gap: 0.3em; padding: 0.4em 0.2em; }
 .typing i { width: 0.5em; height: 0.5em; border-radius: 50%; background: rgba(242, 240, 234, 0.5); animation: blink 1.4s ease-in-out infinite both; }
 .typing i:nth-child(2) { animation-delay: 0.18s; }
@@ -447,15 +447,15 @@ a { color: inherit; }
 /* Chat-with-us card */
 .cta { display: grid; gap: 1em; }
 .cta-t { margin: 0; font-size: 1.15em; font-weight: 600; }
-.cta-btn { background: var(--hl-accent); color: #fff; }
+.cta-btn { background: var(--hl-cta); color: var(--hl-ink); }
 
 
 /* Service cards: clickable once the orbit has settled, details open in a dialog. */
 .seq[data-ready] .orbit-card { pointer-events: auto; cursor: pointer; }
 .orbit-card .scard { transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out); }
-.seq[data-ready] .orbit-card:hover .scard { border-color: var(--hl-accent, #2B59FF); }
+.seq[data-ready] .orbit-card:hover .scard { border-color: var(--hl-accent, #67E8F9); }
 .seq[data-ready] .orbit-card:active .scard { transform: scale(0.97); }
-.orbit-card:focus-visible { outline: 2px solid var(--hl-accent, #2B59FF); outline-offset: 4px; border-radius: 1.3em; }
+.orbit-card:focus-visible { outline: 2px solid var(--hl-accent, #67E8F9); outline-offset: 4px; border-radius: 1.3em; }
 
 .svc-dialog {
   width: min(520px, calc(100vw - 32px));
@@ -495,13 +495,13 @@ a { color: inherit; }
 }
 .seq[data-ready] .seq-hint { opacity: 1; }
 .seq-hint i { content: ""; }
-.seq-hint i { display: inline-block; width: 8px; height: 8px; margin-right: 10px; vertical-align: 1px; border-radius: 50%; background: var(--hl-accent, #2B59FF); animation: seq-pulse 1.8s var(--ease-out) infinite; }
+.seq-hint i { display: inline-block; width: 8px; height: 8px; margin-right: 10px; vertical-align: 1px; border-radius: 50%; background: var(--hl-accent, #67E8F9); animation: seq-pulse 1.8s var(--ease-out) infinite; }
 .scard { position: relative; }
 .scard { display: flex; flex-direction: column; align-items: center; box-sizing: border-box; aspect-ratio: 230 / 168; }
 .scard-label { text-align: center; }
-.scard-glyph { flex: 1; display: grid; place-items: center; color: #7f9bff; }
+.scard-glyph { flex: 1; display: grid; place-items: center; color: var(--hl-accent); }
 .scard-glyph svg { width: 5em; height: 5em; stroke-width: 1.4; }
-.scard-dot { position: absolute; right: 1.1em; bottom: 1.1em; width: 0.66em; height: 0.66em; border-radius: 50%; background: var(--hl-accent, #2B59FF); }
+.scard-dot { position: absolute; right: 1.1em; bottom: 1.1em; width: 0.66em; height: 0.66em; border-radius: 50%; background: var(--hl-accent, #67E8F9); }
 .seq[data-ready] .scard-dot { animation: seq-pulse 1.8s var(--ease-out) infinite; }
 .seq[data-ready] .orbit-card--auto .scard-dot { animation-delay: 0.3s; }
 .seq[data-ready] .orbit-card--cloud .scard-dot { animation-delay: 0.7s; }
@@ -509,16 +509,16 @@ a { color: inherit; }
 .seq[data-ready] .orbit-card--sec .scard-dot { animation-delay: 1.3s; }
 .seq[data-ready] .orbit-card--chat .scard-dot { animation-delay: 0.5s; }
 @keyframes seq-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(43, 89, 255, 0.55); }
-  70%, 100% { box-shadow: 0 0 0 0.9em rgba(43, 89, 255, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(103, 232, 249, 0.55); }
+  70%, 100% { box-shadow: 0 0 0 0.9em rgba(103, 232, 249, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .seq-hint i, .seq[data-ready] .scard-dot { animation: none; }
 }
 
-.svc-ic { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 50%; background: rgba(43, 89, 255, 0.16); color: #7f9bff; font-size: 22px; }
+.svc-ic { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 50%; background: rgba(103, 232, 249, 0.16); color: var(--hl-accent); font-size: 22px; }
 .svc-points li { display: flex; align-items: center; gap: 12px; }
-.svc-points li svg { flex: none; width: 20px; height: 20px; color: #7f9bff; }
+.svc-points li svg { flex: none; width: 20px; height: 20px; color: var(--hl-accent); }
 
 /* Clear card borders so the cards read as solid panels. */
 .seq .scard {
@@ -531,7 +531,7 @@ a { color: inherit; }
   width: 100%;
   box-sizing: border-box;
   margin-bottom: 1.5em;
-  border: max(1.5px, calc(1.5 * var(--u))) solid rgba(43, 89, 255, 0.55);
+  border: max(1.5px, calc(1.5 * var(--u))) solid rgba(103, 232, 249, 0.55);
   border-radius: 0.9em;
   background: #0f0f12;
 }
@@ -548,5 +548,5 @@ a { color: inherit; }
 .work-link:focus-visible { outline: 2px solid var(--hl-accent); outline-offset: 4px; }
 
 /* Icons on the "Why it matters" points */
-.reason-ic { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px; border-radius: 50%; background: rgba(43, 89, 255, 0.16); color: #7f9bff; }
+.reason-ic { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px; border-radius: 50%; background: rgba(103, 232, 249, 0.16); color: var(--hl-accent); }
 .reason-ic svg { width: 26px; height: 26px; }
