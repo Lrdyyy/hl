@@ -21,6 +21,7 @@ Copy `.env.example` to `.env.local` and fill in:
 | `NEXT_PUBLIC_SITE_URL` | Live URL, no trailing slash. Makes the Open Graph / Twitter image link absolute. On Vercel it falls back to the production domain if unset. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Email shown in the contact section. |
 | `NEXT_PUBLIC_BOOKING_URL` | Booking link (Calendly, Cal.com…) shown as "Book a call". |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp number, international format, digits only. Adds the WhatsApp link in the "Chat with us" card. The Email link there uses `NEXT_PUBLIC_CONTACT_EMAIL`. |
 
 With neither contact variable set, the contact section shows "Contact details coming soon".
 

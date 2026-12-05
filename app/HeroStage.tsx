@@ -51,6 +51,8 @@ const P: Record<string, ReactNode> = {
   activity: (<path d="M3 12h4l3-8 4 16 3-8h4" />),
   spark: (<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />),
   message: (<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />),
+  mail: (<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>),
+  whatsapp: (<><path d="M3 21l1.65-4.9A9 9 0 1 1 8 19.4L3 21z" /><path d="M9 9.3c.2 2.2 2.5 4.4 4.7 4.7l1.3-1.3-1.9-1-.9.7c-.9-.3-1.7-1.1-2-2l.7-.9-1-1.9z" /></>),
   clipboard: (<><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4h6v3H9zM9 12h6M9 16h4" /></>),
   users: (<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2" /></>),
   bot: (<><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4M9 13v1.5M15 13v1.5M2 13v3M22 13v3" /><circle cx="12" cy="3.5" r="1" /></>),
@@ -73,7 +75,13 @@ function Icon({ name }: { name: string }) {
   );
 }
 
-const DETAILS: Record<string, { title: string; icon: string; body: string; points: { icon: string; text: string }[] }> = {
+const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "";
+// International format, digits only (e.g. 639171234567), no + or spaces.
+const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/\D/g, "");
+
+type Point = { icon: string; text: string; href?: string };
+
+const DETAILS: Record<string, { title: string; icon: string; body: string; points: Point[] }> = {
   lp: {
     title: "Web development",
     icon: "globe",
@@ -110,9 +118,9 @@ const DETAILS: Record<string, { title: string; icon: string; body: string; point
     icon: "spark",
     body: "AI that takes routine enquiries and tasks off your team's plate.",
     points: [
-      { icon: "message", text: "AI chatbots" },
+      { icon: "bot", text: "AI chatbots & agents" },
       { icon: "zap", text: "AI automations" },
-      { icon: "bot", text: "AI agents" },
+      { icon: "clipboard", text: "AI consultations and assessments" },
     ],
   },
   sec: {
@@ -130,9 +138,8 @@ const DETAILS: Record<string, { title: string; icon: string; body: string; point
     icon: "message",
     body: "Tell us about your company and what you need. We will come back with what we would build and how it would work.",
     points: [
-      { icon: "monitor", text: "Web development" },
-      { icon: "zap", text: "Automations and AI" },
-      { icon: "shield", text: "Security and cloud" },
+      ...(CONTACT_EMAIL ? [{ icon: "mail", text: "Email", href: `mailto:${CONTACT_EMAIL}` }] : []),
+      ...(WHATSAPP ? [{ icon: "whatsapp", text: "WhatsApp", href: `https://wa.me/${WHATSAPP}` }] : []),
     ],
   },
 };
@@ -180,16 +187,22 @@ export default function HeroStage() {
     const logo = logoRef.current;
     if (!seq || !logo) return;
     const cards = Array.from(seq.querySelectorAll<HTMLElement>("[data-orbit]"));
+    const pinEl = seq.querySelector<HTMLElement>(".seq-pin") ?? seq;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const render = (approach: number, pinned: number) => {
       const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      // Use the pinned stage's real height (100svh, same as --u in the CSS) and the real header
+      // height. On iPad Safari window.innerHeight is taller than the stage, which pushed the
+      // top and bottom cards under the header and onto the hint.
+      const vh = pinEl.clientHeight || window.innerHeight;
+      const headH = (document.querySelector(".site-header") as HTMLElement | null)?.offsetHeight ?? 77;
       // Size unit: as big as the screen allows (matches --u in globals.css).
       const u = vw <= 640 ? vw * 0.00215 : Math.min(1.3, vw / 900, (vh - 80) / 665);
       const phone = vw <= 640;
-      const endOff = phone ? 32 : 18; // where the logo settles, below the screen centre
-      const cardScale = phone ? (vh < 740 ? 0.5 : 0.56) : Math.min(1.15, (vh / 2 - 66 - 34 * u) / 3 / (84 * u));
+      const topM = headH + 12;
+      const endOff = phone ? 32 : (topM - 52) / 2; // where the logo settles, below the screen centre
+      const cardScale = phone ? (vh < 740 ? 0.5 : 0.56) : Math.min(1.15, (vh / 2 - (headH + 64) / 2 - 34 * u) / 3 / (84 * u));
       // The logo shrinks while the cards come out, so the cards can be bigger and sit closer.
       const logoK = phone ? 0.7 : 0.8;
       // The ring is as tight as the sizes allow: just wide enough that the cards clear the
@@ -208,7 +221,7 @@ export default function HeroStage() {
       const topH = 168 * cardScale * u;
       const sideH = 168 * cardScale * u;
       const ryNeed = phone ? Math.max(2 * cardHalfH + gap, logoHalfH + cardHalfH + gap) + 12 * u : Math.max(logoHalfW * (668 / 640) + cardHalfH + gap, 2 * cardHalfH + gap);
-      const ry = Math.min(ryNeed, centreY - (phone ? 72 : 84) - (phone ? topH / 2 : cardHalfH), vh - centreY - (phone ? 64 : 48) - (phone ? topH / 2 : cardHalfH));
+      const ry = Math.min(ryNeed, centreY - (phone ? 72 : topM) - (phone ? topH / 2 : cardHalfH), vh - centreY - (phone ? 64 : 52) - (phone ? topH / 2 : cardHalfH));
 
       // One progress value for the whole move; it is finished a little before the end of
       // the pinned stretch so the final frame holds still for a moment.
@@ -271,7 +284,7 @@ export default function HeroStage() {
       raf = 0;
       const rect = seq.getBoundingClientRect();
       const approach = clamp01(1 - rect.top / startTop);
-      const pinned = clamp01(-rect.top / Math.max(1, rect.height - window.innerHeight));
+      const pinned = clamp01(-rect.top / Math.max(1, rect.height - (pinEl.clientHeight || window.innerHeight)));
       render(approach, pinned);
     };
     const schedule = () => {
@@ -349,9 +362,17 @@ export default function HeroStage() {
             <span className="svc-ic"><Icon name={DETAILS[openId].icon} /></span>
             <h2 id="svc-title" className="svc-title">{DETAILS[openId].title}</h2>
             <p className="svc-text">{DETAILS[openId].body}</p>
-            <ul className="svc-points">
+            <ul className="svc-points" hidden={DETAILS[openId].points.length === 0}>
               {DETAILS[openId].points.map((p) => (
-                <li key={p.text}><Icon name={p.icon} />{p.text}</li>
+                <li key={p.text} className={p.href ? "svc-link" : undefined}>
+                  {p.href ? (
+                    <a href={p.href} target={p.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">
+                      <Icon name={p.icon} />{p.text}
+                    </a>
+                  ) : (
+                    <><Icon name={p.icon} />{p.text}</>
+                  )}
+                </li>
               ))}
             </ul>
             <div className="svc-actions">

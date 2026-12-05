@@ -119,7 +119,7 @@ export default function Home() {
           <LogoLink variant="dark" />
           <nav aria-label="Main">
             <ul className="nav">
-                            <li><a href="#why">Why it matters</a></li>
+              <li><a href="#why">Why it matters</a></li>
               <li><a href="#work">Work</a></li>
               <li><a href="#process">Process</a></li>
               <li><a className="btn btn--primary btn--sm" href="#contact">Contact</a></li>
@@ -131,17 +131,12 @@ export default function Home() {
       <main id="main">
         <section className="hero section--ink" aria-labelledby="hero-title">
           <div className="container hero-enter">
-            <p className="label enter-fade" style={delay(0)}>For heating &amp; air-conditioning companies · US &amp; UK</p>
             <h1 id="hero-title" className="h1 enter-lead" style={delay(0)}>
               Your one-stop digital agency.
             </h1>
-            <p className="subhead enter-support" style={delay(110)}>
-              Web development, automations, security.
+            <p className="subhead enter-support" style={delay(140)}>
+              Your <span className="em-word">Partner</span>, in all things <span className="em-word">Digital</span>
             </p>
-            <div className="actions enter-support enter-support--short" style={delay(190)}>
-              <a className="btn btn--primary" href="#contact">Start a project</a>
-              <a className="btn btn--ghost" href="#work">See our work</a>
-            </div>
           </div>
 
           <HeroStage />
@@ -218,7 +213,7 @@ export default function Home() {
 
       <footer className="site-footer">
         <div className="container footer-inner">
-          <LogoLink variant="dark" />
+          <LogoLink variant="light" />
           <p className="label footer-tag">Build · Automate · Secure · Scale</p>
           <p className="footer-copy">© {year} HL Stack</p>
         </div>
