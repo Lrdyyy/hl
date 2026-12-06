@@ -1,45 +1,14 @@
-import type { ReactNode } from "react";
 import HeroStage from "./HeroStage";
 import ScrollReveal from "./ScrollReveal";
+import ServiceCards from "./ServiceCards";
+import { Icon } from "./icons";
 
 const contact = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null,
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL?.trim() || null,
 };
 
-// Add real projects here. Each one: a name, a line on what it does, a screenshot in /public/work
-// (e.g. image: "/work/my-project.webp") and a link. Leave empty until there is real work to show.
-type Project = { title: string; summary: string; image?: string; href?: string };
-const projects: Project[] = [];
 
-const icons: Record<string, ReactNode> = {
-  globe: (<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></>),
-  phone: (<><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></>),
-  workflow: (<><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="15" y="15" width="6" height="6" rx="1.5" /><path d="M9 6h3a3 3 0 0 1 3 3v6" /></>),
-  spark: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />,
-  cloud: <path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10a4 4 0 0 1 0 8z" />,
-  shieldcheck: (<><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>),
-  check: (<><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.8 2.8L16 9.5" /></>),
-};
-
-function Icon({ name, className }: { name: string; className?: string }) {
-  return (
-    <span className={className} aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        {icons[name]}
-      </svg>
-    </span>
-  );
-}
-
-const services = [
-  { icon: "globe", title: "Web Development" },
-  { icon: "phone", title: "App Development" },
-  { icon: "workflow", title: "Automation" },
-  { icon: "spark", title: "AI Solutions" },
-  { icon: "cloud", title: "Cloud Solutions" },
-  { icon: "shieldcheck", title: "Cybersecurity" },
-];
 
 const whyPoints = ["All-in-one solutions", "Tailored to your needs", "Security-conscious approach", "Scalable technology"];
 
@@ -108,7 +77,6 @@ export default function Home() {
             <ul className="nav">
               <li><a href="#services">Services</a></li>
               <li><a href="#why">Why choose us</a></li>
-              <li><a href="#work">Work</a></li>
               <li><a href="#process">Process</a></li>
               <li><a className="btn btn--primary btn--sm" href="#contact">Contact</a></li>
             </ul>
@@ -162,14 +130,7 @@ export default function Home() {
           <div className="container">
             <p className="label">Our services</p>
             <h2 id="services-title" className="h2">Solutions Built Around Your Business.</h2>
-            <ul className="service-grid">
-              {services.map((sv) => (
-                <li key={sv.title} className="service-card">
-                  <Icon name={sv.icon} className="service-ic" />
-                  <h3 className="service-title">{sv.title}</h3>
-                </li>
-              ))}
-            </ul>
+            <ServiceCards />
           </div>
         </section>
 
@@ -185,36 +146,6 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        <section id="work" className="section section--ink" aria-labelledby="work-title">
-          <div className="container">
-            <p className="label">Work</p>
-            <h2 id="work-title" className="h2">Recent work.</h2>
-            {projects.length > 0 ? (
-              <ul className="work-grid">
-                {projects.map((p) => (
-                  <li key={p.title} className="work-card">
-                    {p.image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img className="work-img" src={p.image} alt={`${p.title} screenshot`} loading="lazy" />
-                    ) : (
-                      <div className="work-img work-img--empty" aria-hidden="true" />
-                    )}
-                    <h3 className="h3">{p.title}</h3>
-                    <p>{p.summary}</p>
-                    {p.href && (
-                      <a className="work-link" href={p.href} target="_blank" rel="noopener noreferrer">
-                        View project<span aria-hidden="true"> →</span>
-                      </a>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="pending" role="note">Portfolio coming soon.</p>
-            )}
           </div>
         </section>
 
