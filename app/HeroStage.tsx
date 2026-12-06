@@ -124,7 +124,7 @@ const DETAILS: Record<string, { title: string; icon: string; body: string; point
     ],
   },
   sec: {
-    title: "Security",
+    title: "Cybersecurity",
     icon: "shield",
     body: "Policies, threat awareness and access control so customer details stay protected from day one.",
     points: [
@@ -335,7 +335,7 @@ export default function HeroStage() {
 
           <Card id="ai" label="AI" onOpen={setOpenId}></Card>
 
-          <Card id="sec" label="Security" onOpen={setOpenId}></Card>
+          <Card id="sec" label="Cybersecurity" onOpen={setOpenId}></Card>
 
           <Card id="chat" label="Chat with us" onOpen={setOpenId}></Card>
 

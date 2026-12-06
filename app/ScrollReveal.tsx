@@ -15,7 +15,7 @@ export default function ScrollReveal() {
     const targets: HTMLElement[] = [];
     document.querySelectorAll<HTMLElement>("main > section:not(.hero) > .container").forEach((container) => {
       Array.from(container.children).forEach((child) => {
-        if (!(child instanceof HTMLElement)) return;
+        if (!(child instanceof HTMLElement) || child.tagName === "DIALOG") return;
         if (child.tagName === "UL" || child.tagName === "OL") {
           Array.from(child.children).forEach((li, i) => {
             if (li instanceof HTMLElement) {

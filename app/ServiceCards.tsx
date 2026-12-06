@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import { serviceWork, type ServiceKey } from "./work";
 
-const SERVICES: { key: ServiceKey; icon: string; title: string }[] = [
-  { key: "web", icon: "globe", title: "Web Development" },
-  { key: "app", icon: "phone", title: "App Development" },
-  { key: "automation", icon: "workflow", title: "Automation" },
-  { key: "ai", icon: "spark", title: "AI Solutions" },
-  { key: "cloud", icon: "cloud", title: "Cloud Solutions" },
-  { key: "security", icon: "shieldcheck", title: "Cybersecurity" },
+const SERVICES: { key: ServiceKey; icon: string; title: string; desc: string }[] = [
+  { key: "web", icon: "globe", title: "Web Development", desc: "Fast, modern websites that win customers." },
+  { key: "app", icon: "phone", title: "Progressive Web Apps", desc: "Installable apps that work on any device." },
+  { key: "automation", icon: "workflow", title: "Automation", desc: "Routine work that runs itself." },
+  { key: "ai", icon: "spark", title: "AI Solutions", desc: "Chatbots, agents and smart assistants." },
+  { key: "cloud", icon: "cloud", title: "Cloud Solutions", desc: "Reliable hosting that scales with you." },
+  { key: "security", icon: "shieldcheck", title: "Cybersecurity", desc: "Protect your business and your customers." },
 ];
 
 export default function ServiceCards() {
@@ -37,6 +37,7 @@ export default function ServiceCards() {
             <button type="button" className="service-card" onClick={() => setOpenKey(sv.key)} aria-haspopup="dialog">
               <Icon name={sv.icon} className="service-ic" />
               <span className="service-title">{sv.title}</span>
+              <span className="service-desc">{sv.desc}</span>
             </button>
           </li>
         ))}

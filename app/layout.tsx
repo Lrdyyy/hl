@@ -18,7 +18,7 @@ const siteUrl = resolveSiteUrl();
 
 const title = "HL Stack — Your one-stop digital agency";
 const description =
-  "Web development, automations and security for heating and air-conditioning companies in the US and UK.";
+  "HL Stack is a one-stop digital agency: web development, progressive web apps, automation, AI, cloud and cybersecurity from one trusted partner.";
 const ogImage = `${siteUrl}/brand/hl-og-image.png`;
 
 export const metadata: Metadata = {
