@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import HeroStage from "./HeroStage";
+import ScrollReveal from "./ScrollReveal";
 
 const contact = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null,
@@ -11,52 +12,38 @@ const contact = {
 type Project = { title: string; summary: string; image?: string; href?: string };
 const projects: Project[] = [];
 
-const reasonIcons: Record<string, ReactNode> = {
+const icons: Record<string, ReactNode> = {
   globe: (<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></>),
-  zap: <path d="M13 2 4 14h7l-1 8 9-12h-7z" />,
-  handshake: (<><path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" /></>),
-  person: (<><circle cx="12" cy="8" r="4" /><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5" /></>),
+  phone: (<><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></>),
+  workflow: (<><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="15" y="15" width="6" height="6" rx="1.5" /><path d="M9 6h3a3 3 0 0 1 3 3v6" /></>),
+  spark: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />,
+  cloud: <path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10a4 4 0 0 1 0 8z" />,
+  shieldcheck: (<><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>),
+  check: (<><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.8 2.8L16 9.5" /></>),
 };
 
-function ReasonIcon({ name }: { name: string }) {
+function Icon({ name, className }: { name: string; className?: string }) {
   return (
-    <span className="reason-ic" aria-hidden="true">
+    <span className={className} aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        {reasonIcons[name]}
+        {icons[name]}
       </svg>
     </span>
   );
 }
 
-const reasons = [
-  {
-    icon: "globe",
-    title: "Customers look you up first",
-    body: "Before they call, visit or buy, people search for you online. A clear, fast site makes the next step easy.",
-  },
-  {
-    icon: "zap",
-    title: "Busy periods need systems",
-    body: "When enquiries pile up, automations keep replies, bookings and follow-ups moving while your team gets on with the work.",
-  },
-  {
-    icon: "handshake",
-    title: "Trust is part of the job",
-    body: "Customers share personal details with you. A secure, professional website shows the same care before anyone gets in touch.",
-  },
-  {
-    icon: "person",
-    title: "One partner, not four",
-    body: "Website, automations and security from one team, so you are not coordinating a designer, a developer and an IT contractor.",
-  },
+const services = [
+  { icon: "globe", title: "Web Development" },
+  { icon: "phone", title: "App Development" },
+  { icon: "workflow", title: "Automation" },
+  { icon: "spark", title: "AI Solutions" },
+  { icon: "cloud", title: "Cloud Solutions" },
+  { icon: "shieldcheck", title: "Cybersecurity" },
 ];
 
-const steps = [
-  { label: "01", title: "Build", body: "We agree what the site or tool needs to do, then build it around your services and service area." },
-  { label: "02", title: "Automate", body: "We connect forms, email and your existing tools so routine follow-ups happen without manual work." },
-  { label: "03", title: "Secure", body: "We lock down forms, hosting and access before launch, and check it again after." },
-  { label: "04", title: "Scale", body: "As you add services, areas or staff, the site and automations grow with you." },
-];
+const whyPoints = ["All-in-one solutions", "Tailored to your needs", "Security-conscious approach", "Scalable technology"];
+
+const steps = ["Discovery call", "Planning", "Build", "Run", "Scale"];
 
 // Per-element start time for the hero entrance (see globals.css, "Hero entrance").
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
@@ -119,7 +106,8 @@ export default function Home() {
           <LogoLink variant="dark" />
           <nav aria-label="Main">
             <ul className="nav">
-              <li><a href="#why">Why it matters</a></li>
+              <li><a href="#services">Services</a></li>
+              <li><a href="#why">Why choose us</a></li>
               <li><a href="#work">Work</a></li>
               <li><a href="#process">Process</a></li>
               <li><a className="btn btn--primary btn--sm" href="#contact">Contact</a></li>
@@ -146,16 +134,54 @@ export default function Home() {
           </noscript>
         </section>
 
-        <section id="why" className="section section--surface" aria-labelledby="why-title">
+        <section id="about" className="section section--surface about" aria-labelledby="about-title">
           <div className="container">
-            <p className="label">Why it matters</p>
-            <h2 id="why-title" className="h2">Your website is often the first impression you never see.</h2>
-            <ul className="grid grid--2">
-              {reasons.map((r) => (
-                <li key={r.title} className="reason">
-                  <ReasonIcon name={r.icon} />
-                  <h3 className="h3">{r.title}</h3>
-                  <p>{r.body}</p>
+            <p className="label about-label">Who we are</p>
+            <h2 id="about-title" className="h2">Everything Digital. One Trusted Partner.</h2>
+            <p className="lead lead--on-dark">
+              Why work with multiple service providers when you can find everything you need in one place?
+            </p>
+            <div className="about-body">
+              <p>
+                At HL Stack, we bring together web development, progressive web applications, automation, artificial
+                intelligence, cloud solutions, and cybersecurity under one roof.
+              </p>
+              <p>
+                Our mission is to simplify your digital journey by providing integrated solutions that work seamlessly
+                together. No unnecessary complexity, no fragmented services — just one dependable partner committed to
+                helping your business build, automate, secure, and scale.
+              </p>
+            </div>
+            <p className="about-close">
+              Your <span className="em-word">Partner</span> in All Things <span className="em-word">Digital</span>.
+            </p>
+          </div>
+        </section>
+
+        <section id="services" className="section section--ink services" aria-labelledby="services-title">
+          <div className="container">
+            <p className="label">Our services</p>
+            <h2 id="services-title" className="h2">Solutions Built Around Your Business.</h2>
+            <ul className="service-grid">
+              {services.map((sv) => (
+                <li key={sv.title} className="service-card">
+                  <Icon name={sv.icon} className="service-ic" />
+                  <h3 className="service-title">{sv.title}</h3>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="why" className="section section--surface why" aria-labelledby="why-title">
+          <div className="container">
+            <p className="label">Why choose us</p>
+            <h2 id="why-title" className="h2">One Partner. Less Complexity.</h2>
+            <ul className="why-list">
+              {whyPoints.map((t) => (
+                <li key={t}>
+                  <Icon name="check" className="why-ic" />
+                  {t}
                 </li>
               ))}
             </ul>
@@ -195,13 +221,11 @@ export default function Home() {
         <section id="process" className="section section--bone" aria-labelledby="process-title">
           <div className="container">
             <p className="label label--on-light">Process</p>
-            <h2 id="process-title" className="h2">Four steps, in this order.</h2>
-            <ol className="steps">
-              {steps.map((s) => (
-                <li key={s.title} className="step">
-                  <span className="step-num">{s.label}</span>
-                  <h3 className="h3">{s.title}</h3>
-                  <p>{s.body}</p>
+            <h2 id="process-title" className="h2">Five steps, in this order.</h2>
+            <ol className="timeline">
+              {steps.map((title) => (
+                <li key={title} className="timeline-step">
+                  <h3 className="timeline-title">{title}</h3>
                 </li>
               ))}
             </ol>
@@ -211,9 +235,11 @@ export default function Home() {
         <Contact />
       </main>
 
+      <ScrollReveal />
+
       <footer className="site-footer">
         <div className="container footer-inner">
-          <LogoLink variant="light" />
+          <LogoLink variant="dark" />
           <p className="label footer-tag">Build · Automate · Secure · Scale</p>
           <p className="footer-copy">© {year} HL Stack</p>
         </div>
