@@ -101,10 +101,10 @@ a { color: inherit; }
 }
 .btn:active { transform: scale(0.97); }
 .btn--primary { background: var(--hl-cta); color: var(--hl-ink); border-color: var(--hl-cta); }
-.btn--ghost { color: var(--hl-bone); border-color: var(--hl-muted-on-dark); }
+.btn--ghost { background: var(--hl-bone); color: var(--hl-ink); border-color: var(--hl-bone); }
 @media (hover: hover) and (pointer: fine) {
   .btn--primary:hover { background: var(--hl-bone); color: var(--hl-ink); border-color: var(--hl-bone); }
-  .btn--ghost:hover { border-color: var(--hl-bone); }
+  .btn--ghost:hover { background: var(--hl-cta); border-color: var(--hl-cta); }
   .nav a:not(.btn):hover { color: var(--hl-bone); }
 }
 .btn--sm { min-height: 44px; padding: 0 18px; font-size: 13px; }
@@ -482,8 +482,7 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .svc-dialog[open], .svc-dialog[open]::backdrop { animation: none; }
 }
-.svc-actions button.btn { background: transparent; color: var(--hl-bone); border: 2px solid var(--hl-muted-on-dark); cursor: pointer; }
-.svc-actions button.btn:hover { border-color: var(--hl-bone); }
+.svc-actions button.btn { cursor: pointer; }
 
 /* "Click on any card" hint and pulsing lights: shown once the cards are clickable. */
 .seq-hint {
@@ -568,7 +567,8 @@ body { background: var(--g); }
 #contact { background: var(--hl-cta); color: var(--k); }
 #contact .label, #contact .h2, #contact .lead { color: var(--k); }
 #contact .btn--primary { background: var(--k); color: var(--hl-cta); border-color: var(--k); }
-#contact .btn--ghost { color: var(--k); border-color: var(--k); }
+#contact .btn--ghost { background: var(--hl-bone); color: var(--k); border-color: var(--hl-bone); }
+@media (hover: hover) { #contact .btn--ghost:hover { background: var(--k); color: var(--hl-cta); border-color: var(--k); } }
 #contact .pending { color: var(--k); }
 
 .svc-points li.svc-link { padding: 0; }
@@ -694,3 +694,90 @@ body { background: var(--g); }
 }
 [data-reveal].is-revealed { opacity: 1; translate: 0 0; filter: none; }
 @media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; translate: none; filter: none; transition: none; } }
+
+/* Service cards: clickable, with a work-samples dialog */
+.service-hint { margin: 20px 0 0; font-family: var(--hl-font-label); font-weight: var(--hl-weight-label); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hl-muted-on-dark); }
+.service-hint i { display: inline-block; width: 8px; height: 8px; margin-right: 10px; vertical-align: 1px; border-radius: 50%; background: var(--hl-accent); animation: seq-pulse 1.8s var(--ease-out) infinite; }
+@media (prefers-reduced-motion: reduce) { .service-hint i { animation: none; } }
+.service-grid { margin-top: 20px; }
+.service-grid > li { display: block; }
+button.service-card { width: 100%; height: 100%; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; appearance: none; -webkit-appearance: none; }
+button.service-card:active { transform: scale(0.97); }
+button.service-card:focus-visible { outline: 2px solid var(--hl-accent); outline-offset: 3px; }
+.svc-dialog--work { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
+.work-samples { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 20px; }
+.work-samples img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid rgba(242, 240, 234, 0.14); background: #0f0f12; }
+.work-sample-meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; font-size: 15px; color: var(--hl-bone); }
+.work-sample-meta a { color: var(--hl-accent); text-decoration: none; font-family: var(--hl-font-label); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+.work-empty { margin: 0 0 24px; padding: 28px 18px; border: 1px dashed rgba(242, 240, 234, 0.2); border-radius: 12px; text-align: center; font-family: var(--hl-font-label); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hl-muted-on-dark); }
+.svc-ic svg { width: 1em; height: 1em; }
+
+/* ===== Solid buttons: rounded, lit from above, glow layer faded in with opacity ===== */
+.btn {
+  position: relative;
+  isolation: isolate;
+  gap: 12px;
+  min-height: 44px;
+  min-width: 200px;
+  padding: 0 34px;
+  font-family: var(--hl-font-label);
+  font-weight: 500;
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: transform 200ms var(--ease-out);
+}
+.btn--sm { min-height: 44px; min-width: 0; padding: 0 22px; font-size: 12px; border-radius: 10px; gap: 8px; }
+/* Glow layer: pre-built, only its opacity animates. */
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-out);
+}
+.btn--primary::before { box-shadow: 0 20px 34px -12px rgba(184, 226, 52, 0.7); }
+.btn--ghost::before { box-shadow: 0 18px 30px -14px rgba(191, 215, 234, 0.35); }
+.btn--primary {
+  background: linear-gradient(180deg, #CBEA55 0%, #B8E234 55%, #A3CB22 100%);
+  color: var(--hl-ink);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 14px 28px -12px rgba(184, 226, 52, 0.5), 0 3px 8px -3px rgba(0, 0, 0, 0.5);
+}
+.btn--primary.btn--sm { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 6px 12px -8px rgba(184, 226, 52, 0.35), 0 2px 4px -2px rgba(0, 0, 0, 0.5); }
+.btn--primary.btn--sm::before { box-shadow: 0 8px 14px -8px rgba(184, 226, 52, 0.5); }
+/* Secondary: solid graphite, light text, so the green button leads. */
+.btn--ghost {
+  min-width: 0;
+  background: linear-gradient(180deg, #343A42 0%, #232830 100%);
+  color: var(--hl-bone);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 3px 8px -3px rgba(0, 0, 0, 0.5);
+}
+.btn--primary:not(.btn--sm)::after { content: "\2192"; font-size: 1.3em; line-height: 1; transition: translate 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover, .btn--ghost:hover { transform: translateY(-2px); }
+  .btn--primary:hover::before, .btn--ghost:hover::before { opacity: 1; }
+  .btn--primary:not(.btn--sm):hover::after { translate: 4px 0; }
+}
+.btn:active { transform: scale(0.97); }
+/* One clear focus ring, off-white, offset from the button. */
+.btn:focus-visible { outline: 2px solid var(--hl-bone); outline-offset: 3px; }
+/* Contact band: dark button on the green, like the reference. */
+#contact .btn--primary, #contact .btn--primary:hover {
+  background: linear-gradient(180deg, #243241 0%, #0E161E 100%);
+  color: var(--hl-accent);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 30px -12px rgba(20, 32, 43, 0.65);
+}
+#contact .btn--ghost { background: linear-gradient(180deg, #FBFAF6 0%, #E9E6DD 100%); color: var(--hl-ink); border-color: rgba(255, 255, 255, 0.6); }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn::before, .btn--primary::after { transition: none; }
+  .btn--primary:hover, .btn--ghost:hover { transform: none; }
+  .btn--primary:not(.btn--sm):hover::after { translate: none; }
+}
