@@ -5,8 +5,8 @@ import { Icon } from "./icons";
 
 /*
   The hero's scroll sequence, and the site's only services list.
-  The logo glides to the centre and pins while four cards orbit out of it and settle:
-  a diamond on wide screens, a two-column grid on phones so the text stays readable.
+  Wide screens: the logo glides to the left half and pins while four cards slide in on the right, in a 2x2 grid.
+  Narrower screens: the cards orbit out of the logo and settle in a 2x2 grid under it, so the text stays readable.
   Reduced motion: the final frame, no movement.
 */
 
@@ -42,7 +42,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 // Where everything rests, in px from the centre of the pinned stage.
 function layout(vw: number, vh: number, headH: number) {
-  const phone = vw <= 640;
+  const phone = vw < 1000; // below this the split is too cramped for the card text
   const top = headH + 14;
   const avail = vh - top - 44; // 44 = the hint line
   if (phone) {
@@ -55,17 +55,22 @@ function layout(vw: number, vh: number, headH: number) {
       x: (i % 2 ? 1 : -1) * ((w + gap) / 2),
       y: y0 + logoH + 18 + h / 2 + Math.floor(i / 2) * (h + gap),
     }));
-    return { w, h, rest, cy: 0, rx: vw * 0.34, ry: vh * 0.28, logoY: y0 + logoH / 2, logoW: logoH / LOGO_RATIO };
+    return { split: false, w, h, rest, cy: 0, rx: vw * 0.34, ry: vh * 0.28, logoX: 0, logoY: y0 + logoH / 2, logoW: logoH / LOGO_RATIO };
   }
-  const gap = 28;
-  const h = clamp(avail * 0.26, 136, 200);
-  const w = Math.min(Math.max(h * 1.6, 260), (vw - 48 - gap * 2) * 0.36);
-  const ry = Math.min((avail - h) / 2, h * 1.5);
-  const logoW = Math.min((2 * ry - h - 64) / LOGO_RATIO, vw - 48 - gap * 2 - w * 2);
-  const rx = logoW / 2 + w / 2 + gap;
+  // Wide screens: logo on the left half, cards in a 2x2 grid on the right half.
+  const W = Math.min(vw - 96, 1200);
+  const gap = 20;
+  const gridW = W / 2 - 12;
+  const w = (gridW - gap) / 2;
+  const h = clamp(Math.min(avail * 0.34, (avail - gap - 24) / 2), 150, 220);
   const cy = top + avail / 2 - vh / 2;
-  const rest = Array.from({ length: 4 }, (_, i) => ({ x: Math.cos(angle(i)) * rx, y: cy + Math.sin(angle(i)) * ry }));
-  return { w, h, rest, cy, rx, ry, logoY: cy, logoW };
+  const gridX = W / 2 - gridW / 2;
+  const rest = Array.from({ length: 4 }, (_, i) => ({
+    x: gridX + (i % 2 ? 1 : -1) * ((w + gap) / 2),
+    y: cy + (i < 2 ? -1 : 1) * ((h + gap) / 2),
+  }));
+  const logoW = Math.min(W * 0.3, (avail * 0.7) / LOGO_RATIO, 380);
+  return { split: true, w, h, rest, cy, rx: 0, ry: 0, logoX: -W / 4, logoY: cy, logoW };
 }
 
 export default function HeroStage() {
@@ -98,7 +103,22 @@ export default function HeroStage() {
       const rot = 100 * Math.pow(1 - g, 3);
       const startW = Math.min(vh * 0.31, 290);
       const logoY = mix(-0.5 * vh + startW * 0.5 * LOGO_RATIO + 44, geo.logoY, smooth(approach));
-      logo.style.transform = `translate(-50%, -50%) translateY(${logoY.toFixed(1)}px) scale(${(mix(startW, geo.logoW, settle) / 290).toFixed(3)})`;
+      const logoX = mix(0, geo.logoX, settle);
+      logo.style.transform = `translate(-50%, -50%) translate(${logoX.toFixed(1)}px, ${logoY.toFixed(1)}px) scale(${(mix(startW, geo.logoW, settle) / 290).toFixed(3)})`;
+
+      if (geo.split) {
+        cards.forEach((el, i) => {
+          const t = smooth((g - 0.25 - i * 0.08) / 0.5);
+          const blur = (1 - t) * 8;
+          el.style.transform = `translate(-50%, -50%) translate3d(${(geo.rest[i].x + (1 - t) * 160).toFixed(1)}px, ${geo.rest[i].y.toFixed(1)}px, 0) scale(${mix(0.94, 1, t).toFixed(3)})`;
+          el.style.opacity = t.toFixed(3);
+          el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none";
+          el.style.zIndex = "1";
+          el.tabIndex = g >= 0.98 ? 0 : -1;
+        });
+        seq.toggleAttribute("data-ready", g >= 0.98);
+        return;
+      }
 
       cards.forEach((el, i) => {
         const a = angle(i, rot);
