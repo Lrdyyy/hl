@@ -7,3 +7,9 @@ out
 next-env.d.ts
 .DS_Store
 .next-export
+.color-backup
+.skills-backup
+.preview-*
+.pre-apply-backup
+AGENTS.md
+.pre-orbit-backup
