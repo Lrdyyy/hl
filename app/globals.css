@@ -443,3 +443,23 @@ button.btn { cursor: pointer; }
 .about-point-title { margin: 0 0 8px; font-family: var(--hl-font-label); font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hl-accent); }
 .about-points p { margin: 0; font-size: 16px; line-height: 1.6; color: #A9B0B8; }
 @media (max-width: 760px) { .about-points { grid-template-columns: minmax(0, 1fr); } }
+
+/* Hexagon cards: a pointy-top hexagon; the outer layer is the border, ::before is the fill. */
+.orbit-card {
+  --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  isolation: isolate;
+  align-items: center; text-align: center;
+  padding: 0 calc(var(--card-w, 280px) * 0.14);
+  border: 0; border-radius: 0;
+  clip-path: var(--hex);
+  background: rgba(191, 215, 234, 0.32);
+}
+.orbit-card::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; clip-path: var(--hex); background: linear-gradient(150deg, #2B3139 0%, #1A1D22 60%, #14171B 100%); }
+.orbit-card--chat { background: var(--hl-cta); }
+.orbit-card--chat::before { background: var(--hl-cta); }
+.orbit-ic { width: clamp(24px, 2.2vw, 30px); height: clamp(24px, 2.2vw, 30px); }
+.orbit-title { font-size: clamp(15px, 1.4vw, 20px); }
+.orbit-line { font-size: clamp(12.5px, 1vw, 14.5px); }
+.seq[data-compact] .orbit-line { display: none; }
+@media (hover: hover) { .seq[data-ready] .orbit-card:hover { background: var(--hl-accent); } }
+.orbit-card:focus-visible { outline: none; background: var(--hl-bone); }

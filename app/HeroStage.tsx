@@ -5,8 +5,8 @@ import { Icon } from "./icons";
 
 /*
   The hero's scroll sequence, and the site's only services list.
-  Wide screens: the logo glides to the left half and pins while four cards slide in on the right, in a 2x2 grid.
-  Narrower screens: the cards orbit out of the logo and settle in a 2x2 grid under it, so the text stays readable.
+  Wide screens: the logo glides to the left half and pins while four hexagons fade in on the right, one after another.
+  Narrower screens: the same honeycomb sits under the logo; small hexagons show only the icon and title.
   Reduced motion: the final frame, no movement.
 */
 
@@ -30,9 +30,9 @@ const SERVICES: Service[] = [
   },
 ];
 
-// Clockwise position of a card: 0 = left, 1 = top, 2 = right, 3 = bottom ("Chat with us").
-const angle = (slot: number, turn = 0) => ((180 + slot * 90 - turn) * Math.PI) / 180;
 const LOGO_RATIO = 668 / 640;
+const SQ3 = Math.sqrt(3);
+const GAP = 1.07; // spacing between hexagons, as a multiple of their size
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const smooth = (v: number) => {
   const t = clamp(v, 0, 1);
@@ -40,37 +40,34 @@ const smooth = (v: number) => {
 };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
+// Four pointy-top hexagons (width √3·r, height 2r) in a honeycomb: top, left, right, bottom.
+const honeycomb = (r: number, cx: number, cy: number) => {
+  const half = (SQ3 * r * GAP) / 2;
+  return [
+    { x: cx, y: cy - 1.5 * r * GAP },
+    { x: cx - half, y: cy },
+    { x: cx + half, y: cy },
+    { x: cx, y: cy + 1.5 * r * GAP },
+  ];
+};
+
 // Where everything rests, in px from the centre of the pinned stage.
 function layout(vw: number, vh: number, headH: number) {
-  const phone = vw < 1000; // below this the split is too cramped for the card text
   const top = headH + 14;
   const avail = vh - top - 44; // 44 = the hint line
-  if (phone) {
-    const gap = 10;
-    const w = (vw - 32 - gap) / 2;
-    const logoH = clamp(avail * 0.26, 100, 180);
-    const h = clamp((avail - logoH - 18 - gap) / 2, 130, 180);
-    const y0 = top + (avail - (logoH + 18 + h * 2 + gap)) / 2 - vh / 2;
-    const rest = Array.from({ length: 4 }, (_, i) => ({
-      x: (i % 2 ? 1 : -1) * ((w + gap) / 2),
-      y: y0 + logoH + 18 + h / 2 + Math.floor(i / 2) * (h + gap),
-    }));
-    return { split: false, w, h, rest, cy: 0, rx: vw * 0.34, ry: vh * 0.28, logoX: 0, logoY: y0 + logoH / 2, logoW: logoH / LOGO_RATIO };
+  if (vw < 1000) {
+    // Below this the split is too cramped: logo on top, honeycomb under it.
+    const logoH = clamp(avail * 0.22, 90, 160);
+    const r = Math.min((vw - 32) / (SQ3 * (GAP + 1)), (avail - logoH - 18) / (3 * GAP + 2), 150);
+    const clusterH = r * (3 * GAP + 2);
+    const y0 = top + (avail - (logoH + 18 + clusterH)) / 2 - vh / 2;
+    return { r, rest: honeycomb(r, 0, y0 + logoH + 18 + clusterH / 2), logoX: 0, logoY: y0 + logoH / 2, logoW: logoH / LOGO_RATIO };
   }
-  // Wide screens: logo on the left half, cards in a 2x2 grid on the right half.
+  // Wide screens: logo on the left half, honeycomb on the right half.
   const W = Math.min(vw - 96, 1200);
-  const gap = 20;
-  const gridW = W / 2 - 12;
-  const w = (gridW - gap) / 2;
-  const h = clamp(Math.min(avail * 0.34, (avail - gap - 24) / 2), 150, 220);
+  const r = Math.min((W / 2 - 12) / (SQ3 * (GAP + 1)), avail / (3 * GAP + 2), 175);
   const cy = top + avail / 2 - vh / 2;
-  const gridX = W / 2 - gridW / 2;
-  const rest = Array.from({ length: 4 }, (_, i) => ({
-    x: gridX + (i % 2 ? 1 : -1) * ((w + gap) / 2),
-    y: cy + (i < 2 ? -1 : 1) * ((h + gap) / 2),
-  }));
-  const logoW = Math.min(W * 0.3, (avail * 0.7) / LOGO_RATIO, 380);
-  return { split: true, w, h, rest, cy, rx: 0, ry: 0, logoX: -W / 4, logoY: cy, logoW };
+  return { r, rest: honeycomb(r, W / 4, cy), logoX: -W / 4, logoY: cy, logoW: Math.min(W * 0.3, (avail * 0.7) / LOGO_RATIO, 380) };
 }
 
 export default function HeroStage() {
@@ -98,38 +95,19 @@ export default function HeroStage() {
     const render = (approach: number, pinned: number) => {
       // Finishes before the end of the pinned stretch, so the last frame holds for a moment.
       const g = clamp((approach * 0.45 + pinned * 0.55) / 0.82, 0, 1);
-      const fade = smooth(g / 0.45);
       const settle = smooth(g / 0.9);
-      const rot = 100 * Math.pow(1 - g, 3);
       const startW = Math.min(vh * 0.31, 290);
       const logoY = mix(-0.5 * vh + startW * 0.5 * LOGO_RATIO + 44, geo.logoY, smooth(approach));
       const logoX = mix(0, geo.logoX, settle);
       logo.style.transform = `translate(-50%, -50%) translate(${logoX.toFixed(1)}px, ${logoY.toFixed(1)}px) scale(${(mix(startW, geo.logoW, settle) / 290).toFixed(3)})`;
 
-      if (geo.split) {
-        cards.forEach((el, i) => {
-          const t = smooth((g - 0.25 - i * 0.08) / 0.5);
-          const blur = (1 - t) * 8;
-          el.style.transform = `translate(-50%, -50%) translate3d(${(geo.rest[i].x + (1 - t) * 160).toFixed(1)}px, ${geo.rest[i].y.toFixed(1)}px, 0) scale(${mix(0.94, 1, t).toFixed(3)})`;
-          el.style.opacity = t.toFixed(3);
-          el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none";
-          el.style.zIndex = "1";
-          el.tabIndex = g >= 0.98 ? 0 : -1;
-        });
-        seq.toggleAttribute("data-ready", g >= 0.98);
-        return;
-      }
-
+      // Hexagons fade in one after another, in order, each rising slightly into place.
       cards.forEach((el, i) => {
-        const a = angle(i, rot);
-        const spread = 0.55 + 0.45 * smooth(g / 0.7);
-        const x = mix(Math.cos(a) * geo.rx * spread, geo.rest[i].x, settle);
-        const y = mix(logoY + Math.sin(a) * geo.ry * spread, geo.rest[i].y, settle);
-        const blur = (1 - settle) * 9;
-        el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${mix(0.8, 1, settle).toFixed(3)})`;
-        el.style.opacity = fade.toFixed(3);
+        const t = smooth((g - 0.3 - i * 0.13) / 0.3);
+        const blur = (1 - t) * 6;
+        el.style.transform = `translate(-50%, -50%) translate3d(${geo.rest[i].x.toFixed(1)}px, ${(geo.rest[i].y + (1 - t) * 36).toFixed(1)}px, 0) scale(${mix(0.9, 1, t).toFixed(3)})`;
+        el.style.opacity = t.toFixed(3);
         el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none";
-        el.style.zIndex = Math.sin(a) > 0 ? "3" : "1";
         el.tabIndex = g >= 0.98 ? 0 : -1;
       });
       seq.toggleAttribute("data-ready", g >= 0.98);
@@ -149,8 +127,9 @@ export default function HeroStage() {
       startTop = Math.max(1, seq.getBoundingClientRect().top + window.scrollY);
       const headH = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 77;
       geo = layout(pin.clientWidth, vh, headH);
-      seq.style.setProperty("--card-w", `${geo.w.toFixed(1)}px`);
-      seq.style.setProperty("--card-h", `${geo.h.toFixed(1)}px`);
+      seq.style.setProperty("--card-w", `${(SQ3 * geo.r).toFixed(1)}px`);
+      seq.style.setProperty("--card-h", `${(2 * geo.r).toFixed(1)}px`);
+      seq.toggleAttribute("data-compact", geo.r < 125); // small hexagons: icon and title only
       schedule();
     };
 
