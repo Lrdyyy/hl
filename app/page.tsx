@@ -104,7 +104,7 @@ export default function Home() {
               We build your site, take the busywork off your hands and keep it all protected.
             </p>
             <div className="actions enter-support" style={delay(220)}>
-              <a className="btn btn--primary" href="#contact">Chat with us</a>
+              <ContactButton email={contact.email} whatsapp={contact.whatsapp} label="Chat with us" className="btn btn--primary" />
               <a className="btn btn--ghost" href="#services">See what we do</a>
             </div>
           </div>
@@ -155,7 +155,7 @@ export default function Home() {
               ))}
             </ol>
             <div className="timeline-cta">
-              <a className="btn btn--primary" href="#contact">Book a discovery call</a>
+              <ContactButton email={contact.email} whatsapp={contact.whatsapp} label="Book a discovery call" className="btn btn--primary" />
             </div>
           </div>
         </section>

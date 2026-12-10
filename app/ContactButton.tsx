@@ -1,23 +1,34 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 
-// The header's Contact button opens a small pop-up with WhatsApp and email.
+// A Contact button (header Contact, hero Chat with us) that opens a small pop-up with WhatsApp and email.
 // Each button goes live once its detail is set (NEXT_PUBLIC_WHATSAPP_NUMBER, NEXT_PUBLIC_CONTACT_EMAIL);
 // until then it shows as "coming soon" and does nothing.
-export default function ContactButton({ email, whatsapp }: { email: string | null; whatsapp: string | null }) {
+export default function ContactButton({
+  email,
+  whatsapp,
+  label = "Contact",
+  className = "btn btn--primary btn--sm",
+}: {
+  email: string | null;
+  whatsapp: string | null;
+  label?: string;
+  className?: string;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const close = () => ref.current?.close();
 
   return (
     <>
-      <button type="button" className="btn btn--primary btn--sm" aria-haspopup="dialog" onClick={() => ref.current?.showModal()}>
-        Contact
+      <button type="button" className={className} aria-haspopup="dialog" onClick={() => ref.current?.showModal()}>
+        {label}
       </button>
       <dialog
         ref={ref}
         className="svc-dialog contact-dialog"
-        aria-labelledby="contact-dialog-title"
+        aria-labelledby={titleId}
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
@@ -26,7 +37,7 @@ export default function ContactButton({ email, whatsapp }: { email: string | nul
           <button type="button" className="dialog-x" aria-label="Close" onClick={close}>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           </button>
-          <h2 id="contact-dialog-title" className="svc-title">Talk to us</h2>
+          <h2 id={titleId} className="svc-title">Talk to us</h2>
           <p className="svc-text">Pick what suits you. We reply within 24 hours.</p>
           <div className="contact-choices">
             {whatsapp ? (
