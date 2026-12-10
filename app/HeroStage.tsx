@@ -7,7 +7,8 @@ import { Icon } from "./icons";
   The hero's scroll sequence, and the site's only services list.
   Wide screens: the logo glides to the left and pins while four hexagons come out of it, one after another,
   and settle on the right in a staggered two-column honeycomb, where they float gently.
-  Narrower screens: the same honeycomb sits under the logo; small hexagons show only the icon and title.
+  Narrower screens: the same honeycomb sits under the logo; small hexagons keep their description in smaller type,
+  and only very small ones drop it.
   Reduced motion: the final frame, no movement.
 */
 
@@ -152,7 +153,8 @@ export default function HeroStage() {
       seq.style.setProperty("--hint-x", `${geo.logoX.toFixed(1)}px`); // the hint sits under the logo
       seq.style.setProperty("--card-w", `${(SQ3 * geo.r).toFixed(1)}px`);
       seq.style.setProperty("--card-h", `${(2 * geo.r).toFixed(1)}px`);
-      seq.toggleAttribute("data-compact", geo.r < 108); // small hexagons: icon and title only
+      seq.toggleAttribute("data-compact", geo.r < 108); // small hexagons: smaller type, description kept
+      seq.toggleAttribute("data-tiny", geo.r < 88); // very small hexagons: icon and title only
       schedule();
     };
 
