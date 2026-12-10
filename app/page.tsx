@@ -61,7 +61,7 @@ function Contact() {
               </a>
             )}
             {whatsapp && (
-              <a className={bookingUrl || email ? "btn btn--ghost" : "btn btn--primary"} href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">
+              <a className={bookingUrl || email ? "btn btn--ghost" : "btn btn--primary"} href={`https://api.whatsapp.com/send?phone=${whatsapp}`} target="_blank" rel="noopener noreferrer">
                 WhatsApp
               </a>
             )}

@@ -41,7 +41,7 @@ export default function ContactButton({
           <p className="svc-text">Pick what suits you. We reply within 24 hours.</p>
           <div className="contact-choices">
             {whatsapp ? (
-              <a className="btn btn--primary contact-choice" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" onClick={close}>
+              <a className="btn btn--primary contact-choice" href={`https://api.whatsapp.com/send?phone=${whatsapp}`} target="_blank" rel="noopener noreferrer" onClick={close}>
                 <WhatsAppIcon /> WhatsApp
               </a>
             ) : (
