@@ -615,3 +615,39 @@ button.btn { cursor: pointer; }
 .contact-choice.is-pending { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
 .contact-choice small { font-size: 11px; opacity: 0.8; text-transform: none; letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) { .contact-dialog[open], .contact-dialog[open]::backdrop { animation: none; } }
+
+/* Our work: automation workflow diagram (MRPH card) */
+.work-shot:has(.work-flow) { display: flex; flex-direction: column; }
+.work-flow {
+  list-style: none; margin: 0; padding: 10px 16px;
+  flex: 1; min-height: 0; background: #10151a;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative;
+}
+.work-flow::before {
+  content: ""; position: absolute; left: 27px; top: 20px; bottom: 20px;
+  width: 2px; background: rgba(184,226,52,0.25);
+}
+.work-flow li {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  font-size: 12px; color: #c9cfd4; font-family: var(--hl-font-label);
+  letter-spacing: 0.02em;
+}
+.work-flow-dot {
+  flex: none; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 11px; font-weight: 700;
+  background: #1d252b; color: var(--hl-cta); border: 1.5px solid rgba(184,226,52,0.6);
+  position: relative; z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-flow li { animation: flow-step 3.5s calc(var(--i) * 0.6s) infinite; }
+  .work-flow li .work-flow-dot { animation: flow-dot 3.5s calc(var(--i) * 0.6s) infinite; }
+}
+@keyframes flow-step {
+  0%, 30%, 100% { color: #c9cfd4; }
+  10%, 20% { color: var(--hl-bone); }
+}
+@keyframes flow-dot {
+  0%, 30%, 100% { background: #1d252b; color: var(--hl-cta); }
+  10%, 20% { background: var(--hl-cta); color: var(--hl-ink); }
+}

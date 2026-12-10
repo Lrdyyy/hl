@@ -13,11 +13,13 @@ const contact = {
 type WorkItem = {
   kind: string;
   client: string;
-  url: string;
+  url?: string;
   text: string;
   tags: string[];
   image?: string;
+  flow?: string[];
   link?: string;
+  note?: string;
   stat?: string;
   statLabel?: string;
   sample?: boolean;
@@ -37,9 +39,18 @@ const work: WorkItem[] = [
     kind: "Mirror maker · Order tracking app",
     client: "MRPH Order Tracker",
     url: "mrph-tracker.vercel.app",
-    text: "An order dashboard where the team creates orders, tracks them and makes invoices and job orders, all in one web app.",
+    text: "An order dashboard where the team creates orders, tracks them and makes invoices and job orders, all in one web app. Upload a job order PDF and the order fills itself in; tag a teammate and they get an email.",
     tags: ["Web app", "Invoices", "Automation", "Logins & roles"],
-    image: "/work/mrph-tracker.jpg",
+    flow: ["Job order PDF uploaded", "Order fields fill in", "Team reviews and saves", "Teammate tagged", "Email sent to them"],
+    note: "Private team app, sign-in only",
+  },
+  {
+    kind: "Own project · Analytics dashboard",
+    client: "NBA Analytics Dashboard",
+    text: "A stats dashboard for all 30 teams: defense and offense ranks, matchup lookups and player form over the last 10 games, refreshed daily.",
+    tags: ["Web app", "Data", "Dashboard"],
+    image: "/work/nba-analytics.jpg",
+    note: "Personal side project",
   },
 ];
 
@@ -196,7 +207,7 @@ export default function Home() {
         <section id="work" className="section section--surface" aria-labelledby="work-title">
           <div className="container">
             <p className="label">Our work</p>
-            <h2 id="work-title" className="h2">Real businesses, running on what we built.</h2>
+            <h2 id="work-title" className="h2">Projects we have built and run.</h2>
             <ul className="work-grid">
               {work.map((w) => (
                 <li key={w.client} className="work-card">
@@ -204,9 +215,18 @@ export default function Home() {
                     {w.sample && <span className="work-sample">Sample</span>}
                     <div className="work-browser" aria-hidden="true">
                       <span className="work-dots"><i /><i /><i /></span>
-                      <span className="work-url">{w.url}</span>
+                      {w.url && <span className="work-url">{w.url}</span>}
                     </div>
-                    {w.image ? (
+                    {w.flow ? (
+                      <ol className="work-flow" aria-label="How the automation works">
+                        {w.flow.map((step, i) => (
+                          <li key={step} style={{ "--i": i } as React.CSSProperties}>
+                            <span className="work-flow-dot" aria-hidden="true">{i + 1}</span>
+                            {step}
+                          </li>
+                        ))}
+                      </ol>
+                    ) : w.image ? (
                       <img className="work-img" src={w.image} alt={`${w.client} screenshot`} loading="lazy" />
                     ) : (
                       <div className="work-page" aria-hidden="true">
@@ -229,7 +249,7 @@ export default function Home() {
                     ) : w.link ? (
                       <p className="work-result"><a className="work-link" href={w.link} target="_blank" rel="noopener noreferrer">Visit the live site <span aria-hidden="true">→</span></a></p>
                     ) : (
-                      <p className="work-result">Private team app, sign-in only</p>
+                      <p className="work-result">{w.note}</p>
                     )}
                   </div>
                 </li>
