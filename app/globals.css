@@ -137,8 +137,100 @@ a { color: inherit; }
   text-decoration: none;
   color: var(--hl-muted-on-dark);
   padding: 12px 0;
+  position: relative;
   transition: color 150ms ease;
 }
+/* Underline: thin line that draws in from the left on hover and keyboard focus */
+.nav a:not(.btn)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--hl-cta);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms var(--ease-out);
+}
+.nav a:not(.btn):focus-visible::after { transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) {
+  .nav a:not(.btn):hover::after { transform: scaleX(1); }
+}
+/* Our work: case study cards */
+.work-grid {
+  list-style: none; padding: 0; margin: 40px 0 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+}
+.work-card {
+  display: flex; flex-direction: column;
+  background: var(--hl-ink);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px; overflow: hidden;
+  transition: transform 220ms var(--ease-out), border-color 220ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-card:hover { transform: translateY(-2px); border-color: rgba(184,226,52,0.45); }
+  .work-card:hover .work-page,
+  .work-card:hover .work-img { transform: scale(1.03); }
+  .work-link:hover { text-decoration-color: currentColor; }
+}
+.work-img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: top center;
+  transform-origin: top center; transition: transform 300ms var(--ease-out);
+}
+.work-link {
+  color: var(--hl-cta); font-weight: 600; text-decoration: underline;
+  text-decoration-color: transparent; text-underline-offset: 4px;
+  transition: text-decoration-color 160ms ease;
+}
+.work-shot {
+  position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+  background: linear-gradient(140deg, #2c3a2a, #1b2420 60%, #2a3324);
+  padding: 18px 18px 0;
+}
+.work-sample {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  font-family: var(--hl-font-label); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--hl-bone); color: var(--hl-ink); padding: 4px 8px; border-radius: 999px;
+}
+.work-browser {
+  display: flex; align-items: center; gap: 10px;
+  background: #e9ecef; border-radius: 8px 8px 0 0; padding: 7px 10px;
+}
+.work-dots { display: flex; gap: 4px; }
+.work-dots i { width: 7px; height: 7px; border-radius: 50%; background: #b9bfc6; }
+.work-url { font-size: 10px; color: #5b636b; font-family: var(--hl-font-label); }
+.work-page {
+  display: flex; flex-direction: column; gap: 9px;
+  background: #fafaf7; height: 100%; padding: 18px 16px;
+  transform-origin: top center; transition: transform 300ms var(--ease-out);
+}
+.work-bar { height: 8px; width: 70%; border-radius: 4px; background: #d7dbd2; }
+.work-bar--lg { height: 14px; width: 85%; background: #2b332c; }
+.work-bar--sm { width: 45%; }
+.work-btn { width: 72px; height: 18px; border-radius: 6px; background: var(--hl-cta); margin-top: 4px; }
+.work-body { display: flex; flex-direction: column; gap: 10px; padding: 22px; flex: 1; }
+.work-kind {
+  font-family: var(--hl-font-label); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--hl-muted-on-dark); margin: 0;
+}
+.work-client { font-size: 22px; margin: 0; color: var(--hl-bone); }
+.work-text { margin: 0; color: var(--hl-muted-on-dark); font-size: 15px; line-height: 1.55; }
+.work-tags { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.work-tags li {
+  font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.14); color: var(--hl-bone);
+}
+.work-result {
+  margin: auto 0 0; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08);
+  color: var(--hl-muted-on-dark); font-size: 14px;
+}
+.work-result strong { color: var(--hl-cta); font-size: 26px; margin-right: 6px; }
+@media (max-width: 1000px) { .work-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .work-grid { grid-template-columns: 1fr; } }
 
 @media (max-width: 760px) {
   .nav li:not(:last-child) { display: none; }

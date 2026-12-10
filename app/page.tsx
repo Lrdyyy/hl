@@ -10,6 +10,38 @@ const contact = {
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "") || null,
 };
 
+type WorkItem = {
+  kind: string;
+  client: string;
+  url: string;
+  text: string;
+  tags: string[];
+  image?: string;
+  link?: string;
+  stat?: string;
+  statLabel?: string;
+  sample?: boolean;
+};
+
+const work: WorkItem[] = [
+  {
+    kind: "Mirror brand · Collections website",
+    client: "MIRRORAPH",
+    url: "mirroraph.vercel.app",
+    text: "Mirrora needed one place to show every mirror line. We built a collections site for its Round, Arch, Capsule, Grid and other ranges, with a Contact us button for Messenger or email.",
+    tags: ["Website", "Hosting"],
+    image: "/work/mirrora.jpg",
+    link: "https://mirroraph.vercel.app",
+  },
+  {
+    kind: "Mirror maker · Order tracking app",
+    client: "MRPH Order Tracker",
+    url: "mrph-tracker.vercel.app",
+    text: "An order dashboard where the team creates orders, tracks them and makes invoices and job orders, all in one web app.",
+    tags: ["Web app", "Invoices", "Automation", "Logins & roles"],
+    image: "/work/mrph-tracker.jpg",
+  },
+];
 
 const steps = [
   { title: "Discovery call", text: "We learn how your business runs and where time or customers slip away." },
@@ -87,6 +119,7 @@ export default function Home() {
             <ul className="nav">
               <li><a href="#services">Services</a></li>
               <li><a href="#process">How we work</a></li>
+              <li><a href="#work">Our work</a></li>
               <li><ContactButton email={contact.email} whatsapp={contact.whatsapp} /></li>
             </ul>
           </nav>
@@ -157,6 +190,51 @@ export default function Home() {
             <div className="timeline-cta">
               <ContactButton email={contact.email} whatsapp={contact.whatsapp} label="Book a discovery call" className="btn btn--primary" />
             </div>
+          </div>
+        </section>
+
+        <section id="work" className="section section--surface" aria-labelledby="work-title">
+          <div className="container">
+            <p className="label">Our work</p>
+            <h2 id="work-title" className="h2">Real businesses, running on what we built.</h2>
+            <ul className="work-grid">
+              {work.map((w) => (
+                <li key={w.client} className="work-card">
+                  <div className="work-shot">
+                    {w.sample && <span className="work-sample">Sample</span>}
+                    <div className="work-browser" aria-hidden="true">
+                      <span className="work-dots"><i /><i /><i /></span>
+                      <span className="work-url">{w.url}</span>
+                    </div>
+                    {w.image ? (
+                      <img className="work-img" src={w.image} alt={`${w.client} screenshot`} loading="lazy" />
+                    ) : (
+                      <div className="work-page" aria-hidden="true">
+                        <span className="work-bar work-bar--lg" />
+                        <span className="work-bar" />
+                        <span className="work-bar work-bar--sm" />
+                        <span className="work-btn" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="work-body">
+                    <p className="work-kind">{w.kind}</p>
+                    <h3 className="work-client">{w.client}</h3>
+                    <p className="work-text">{w.text}</p>
+                    <ul className="work-tags">
+                      {w.tags.map((t) => <li key={t}>{t}</li>)}
+                    </ul>
+                    {w.stat ? (
+                      <p className="work-result"><strong>{w.stat}</strong> {w.statLabel}</p>
+                    ) : w.link ? (
+                      <p className="work-result"><a className="work-link" href={w.link} target="_blank" rel="noopener noreferrer">Visit the live site <span aria-hidden="true">→</span></a></p>
+                    ) : (
+                      <p className="work-result">Private team app, sign-in only</p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
