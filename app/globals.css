@@ -252,38 +252,39 @@ body { background: var(--g); }
 /* Who we are */
 .about .h2 { max-width: 18ch; }
 
-/* Process timeline: a line with a node per step, labels above (wide) or beside (narrow). */
-.timeline { list-style: none; margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.timeline::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: 7px; height: 2px; background: var(--bd); border-radius: 2px; }
-.timeline-step { position: relative; padding-bottom: 40px; text-align: center; }
-.timeline-title { margin: 0; font-size: clamp(18px, 2vw, 26px); font-weight: 600; letter-spacing: -0.02em; color: var(--bd); }
-.timeline-step::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--b); border: 2px solid var(--bd); }
-.timeline-step:first-child::after, .timeline-step:last-child::after { width: 20px; height: 20px; margin-left: -10px; bottom: -3px; background: var(--bd); }
-@media (max-width: 760px) {
-  .timeline-title { font-size: clamp(12px, 3.4vw, 18px); }
-}
+/* How we work: a line with a dot per step, then number, title and one line of text under each.
+   The line fills and the dots light up in turn when TimelineDraw.tsx sets data-drawn. */
+.timeline { --dot: 14px; --step-ms: 260ms; list-style: none; margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+.timeline::before, .timeline::after { content: ""; position: absolute; left: 10%; right: 10%; top: calc(var(--dot) / 2 - 1px); height: 2px; border-radius: 2px; }
+.timeline::before { background: rgba(20, 32, 43, 0.18); }
+.timeline::after { background: var(--bd); transform-origin: left center; }
+.timeline-step { position: relative; padding-top: calc(var(--dot) + 22px); text-align: center; }
+.timeline-step::before { content: ""; position: absolute; left: 50%; top: 0; width: var(--dot); height: var(--dot); margin-left: calc(var(--dot) / -2); border-radius: 50%; background: var(--b); border: 2px solid var(--bd); box-sizing: border-box; transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), background-color 300ms ease, box-shadow 220ms ease; }
+.timeline-num { display: block; margin-bottom: 6px; font-family: var(--hl-font-label); font-size: 13px; letter-spacing: 0.14em; color: rgba(20, 32, 43, 0.6); }
+.timeline-title { margin: 0 0 8px; font-size: clamp(18px, 1.7vw, 24px); font-weight: 600; letter-spacing: -0.02em; color: var(--bd); }
+.timeline-text { margin: 0 auto; max-width: 26ch; font-size: clamp(14px, 1.05vw, 16px); line-height: 1.5; color: rgba(20, 32, 43, 0.78); }
+.timeline-cta { margin-top: clamp(36px, 4.5vw, 56px); display: flex; justify-content: center; }
 
-/* Process timeline: floating hover */
-.timeline-title {
-  display: inline-block; padding: 9px 16px; border-radius: 12px; cursor: default;
-  transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), background-color 220ms ease, box-shadow 220ms ease;
+/* Drawing: the line fills left to right, each dot turns green as the fill reaches it. */
+.timeline[data-draw]::after { transform: scaleX(0); transition: transform calc(var(--step-ms) * 5) cubic-bezier(0.65, 0, 0.35, 1) 150ms; }
+.timeline[data-drawn]::after { transform: none; }
+.timeline[data-drawn] .timeline-step::before { background: var(--hl-accent); transition-delay: calc(150ms + var(--i, 0) * var(--step-ms)); }
+@media (hover: hover) { .timeline-step:hover::before { transform: scale(1.35); box-shadow: 0 0 0 5px rgba(20, 32, 43, 0.12); transition-delay: 0ms; } }
+
+/* Phones: the line runs down the left, each step beside it. */
+@media (max-width: 760px) {
+  .timeline { grid-template-columns: 1fr; gap: 26px; }
+  .timeline::before, .timeline::after { left: calc(var(--dot) / 2 - 1px); right: auto; top: 8px; bottom: 8px; width: 2px; height: auto; }
+  .timeline::after { transform-origin: center top; }
+  .timeline[data-draw]::after { transform: scaleY(0); }
+  .timeline[data-drawn]::after { transform: none; }
+  .timeline-step { padding: 0 0 0 calc(var(--dot) + 20px); text-align: left; }
+  .timeline-step::before { left: 0; top: 4px; margin-left: 0; }
+  .timeline-text { margin: 0; max-width: 40ch; }
+  .timeline-cta { justify-content: flex-start; }
 }
-.timeline-step::after { transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), background-color 220ms ease, box-shadow 220ms ease, border-color 220ms ease; }
-.timeline-step { transition: none; }
-@media (hover: hover) {
-  .timeline-step:hover .timeline-title {
-    transform: translateY(-6px);
-    background: rgba(255, 255, 255, 0.55);
-    box-shadow: 0 14px 26px -12px rgba(20, 32, 43, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  }
-  .timeline-step:hover::after { transform: scale(1.4); background: var(--hl-accent); border-color: var(--bd); box-shadow: 0 0 0 5px rgba(20, 32, 43, 0.12); }
-}
-.timeline-step:active .timeline-title { transform: translateY(-3px); background: rgba(255, 255, 255, 0.55); box-shadow: 0 10px 20px -12px rgba(20, 32, 43, 0.45); }
-.timeline-step:active::after { transform: scale(1.3); background: var(--hl-accent); }
-@media (max-width: 760px) { .timeline-title { padding: 7px 6px; border-radius: 10px; line-height: 1.2; } .timeline-step { padding-top: 4px; } }
 @media (prefers-reduced-motion: reduce) {
-  .timeline-title, .timeline-step::after { transition: none; }
-  .timeline-step:hover .timeline-title, .timeline-step:active .timeline-title { transform: none; }
+  .timeline::after, .timeline-step::before { transition: none; }
 }
 
 /* Scroll reveal (see ScrollReveal.tsx) */
@@ -463,3 +464,46 @@ button.btn { cursor: pointer; }
 .seq[data-compact] .orbit-line { display: none; }
 @media (hover: hover) { .seq[data-ready] .orbit-card:hover { background: var(--hl-accent); } }
 .orbit-card:focus-visible { outline: none; background: var(--hl-bone); }
+
+/* Settled hexagons float gently. Uses `translate`, which adds to the scroll-driven `transform`. */
+@keyframes hex-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .seq[data-ready] .orbit-card { animation: hex-float 4.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 0.5s); }
+}
+
+/* Hexagon border and fill: gradient edge (outer layer), lit gradient fill (::before). */
+.orbit-card { background: linear-gradient(150deg, rgba(191, 215, 234, 0.75) 0%, rgba(184, 226, 52, 0.55) 50%, rgba(191, 215, 234, 0.15) 100%); }
+.orbit-card::before {
+  inset: 2px;
+  background:
+    radial-gradient(110% 70% at 50% 0%, rgba(191, 215, 234, 0.2), transparent 65%),
+    linear-gradient(165deg, #313943 0%, #1D2228 55%, #121519 100%);
+}
+.orbit-card--chat { background: linear-gradient(150deg, #F2F7D8 0%, #CBEA55 45%, #8FB51A 100%); }
+.orbit-card--chat::before {
+  background:
+    radial-gradient(110% 70% at 50% 0%, rgba(255, 255, 255, 0.35), transparent 65%),
+    linear-gradient(165deg, #D3EE63 0%, #B8E234 50%, #9CC21F 100%);
+}
+@media (hover: hover) { .seq[data-ready] .orbit-card:hover { background: linear-gradient(150deg, #E6F5B0, var(--hl-accent) 60%, #8FB51A); } }
+
+/* Hint: blinking green dot */
+.seq-hint::before {
+  content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 10px; vertical-align: 1px;
+  border-radius: 50%; background: var(--hl-accent); box-shadow: 0 0 10px rgba(184, 226, 52, 0.7);
+}
+@keyframes hint-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: no-preference) { .seq-hint::before { animation: hint-blink 1.6s ease-in-out infinite; } }
+
+/* Tilt (HeroStage.tsx sets `rotate` and --mx/--my from the pointer). `rotate` adds to the scroll-driven transform. */
+.seq-pin { perspective: 1000px; }
+.orbit-card { transition: rotate 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+.orbit-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.14), transparent 45%);
+  opacity: 0; transition: opacity 220ms ease;
+}
+@media (hover: hover) and (pointer: fine) { .seq[data-ready] .orbit-card:hover::after { opacity: 1; } }
+
+/* Wide screens: the hint sits under the logo (HeroStage.tsx sets --hint-x), leaving the right side to the cards. */
+.seq-hint { translate: var(--hint-x, 0) 0; }

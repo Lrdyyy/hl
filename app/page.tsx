@@ -1,5 +1,6 @@
 import HeroStage from "./HeroStage";
 import ScrollReveal from "./ScrollReveal";
+import TimelineDraw from "./TimelineDraw";
 
 const contact = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null,
@@ -9,7 +10,13 @@ const contact = {
 };
 
 
-const steps = ["Discovery call", "Planning", "Build", "Run", "Scale"];
+const steps = [
+  { title: "Discovery call", text: "We learn how your business runs and where time or customers slip away." },
+  { title: "Planning", text: "You get a clear plan: what we build, in what order and what it costs." },
+  { title: "Build", text: "We build your site, automations and security, and keep you updated as we go." },
+  { title: "Run", text: "We launch, host and look after everything so it stays fast and secure." },
+  { title: "Scale", text: "As you grow, we add features, automations and capacity when you need them." },
+];
 
 // Per-element start time for the hero entrance (see globals.css, "Hero entrance").
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
@@ -38,7 +45,7 @@ function Contact() {
         <p className="label">Contact</p>
         <h2 id="contact-title" className="h2">Tell us about your business.</h2>
         <p className="lead lead--on-dark">
-          Share what you do, where you work and what is slowing you down. We will reply with a plain answer on what to build first.
+          Share what you do, where you work and what is slowing you down. We will reply within 24 hours with a plain answer on what to build first.
         </p>
         {hasAny ? (
           <div className="actions">
@@ -78,7 +85,7 @@ export default function Home() {
           <nav aria-label="Main">
             <ul className="nav">
               <li><a href="#services">Services</a></li>
-              <li><a href="#process">Process</a></li>
+              <li><a href="#process">How we work</a></li>
               <li><a className="btn btn--primary btn--sm" href="#contact">Contact</a></li>
             </ul>
           </nav>
@@ -90,7 +97,7 @@ export default function Home() {
           <div className="container hero-enter">
             <p className="hero-kicker enter-fade" style={delay(0)}>Your one-stop digital agency</p>
             <h1 id="hero-title" className="h1 enter-lead" style={delay(0)}>
-              Websites, automation and security from one team.
+              Websites, Automations and other digital solutions
             </h1>
             <p className="subhead enter-support" style={delay(140)}>
               We build your site, take the busywork off your hands and keep it all protected.
@@ -135,15 +142,20 @@ export default function Home() {
 
         <section id="process" className="section section--bone" aria-labelledby="process-title">
           <div className="container">
-            <p className="label label--on-light">Process</p>
-            <h2 id="process-title" className="h2">Five steps, in this order.</h2>
+            <p className="label label--on-light">How we work</p>
+            <h2 id="process-title" className="h2">From first call to a running system.</h2>
             <ol className="timeline">
-              {steps.map((title) => (
-                <li key={title} className="timeline-step">
-                  <h3 className="timeline-title">{title}</h3>
+              {steps.map((step, i) => (
+                <li key={step.title} className="timeline-step" style={{ "--i": i } as React.CSSProperties}>
+                  <span className="timeline-num">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="timeline-title">{step.title}</h3>
+                  <p className="timeline-text">{step.text}</p>
                 </li>
               ))}
             </ol>
+            <div className="timeline-cta">
+              <a className="btn btn--primary" href="#contact">Book a discovery call</a>
+            </div>
           </div>
         </section>
 
@@ -151,6 +163,7 @@ export default function Home() {
       </main>
 
       <ScrollReveal />
+      <TimelineDraw />
 
       <footer className="site-footer">
         <div className="container footer-inner">

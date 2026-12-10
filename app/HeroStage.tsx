@@ -5,7 +5,8 @@ import { Icon } from "./icons";
 
 /*
   The hero's scroll sequence, and the site's only services list.
-  Wide screens: the logo glides to the left half and pins while four hexagons fade in on the right, one after another.
+  Wide screens: the logo glides to the left and pins while four hexagons come out of it, one after another,
+  and settle on the right in a staggered two-column honeycomb, where they float gently.
   Narrower screens: the same honeycomb sits under the logo; small hexagons show only the icon and title.
   Reduced motion: the final frame, no movement.
 */
@@ -51,6 +52,22 @@ const honeycomb = (r: number, cx: number, cy: number) => {
   ];
 };
 
+// Wide screens: a staggered honeycomb in two columns. The left column sits higher, the right half a step lower:
+// 1 top left, 2 right, 3 left, 4 lowest right.
+const CGAP = 1.04; // thin gap between neighbouring hexagons
+const CASCADE_W = SQ3 * (CGAP + 1); // overall width, in r
+const CASCADE_H = 3 * CGAP + 2; // overall height, in r
+const cascade = (r: number, cx: number, cy: number) => {
+  const dx = (SQ3 * r * CGAP) / 2; // columns side by side
+  const dy = r * CGAP; // each step down: half the distance between two hexagons in one column
+  return [
+    { x: cx - dx, y: cy - 1.5 * dy },
+    { x: cx + dx, y: cy - 0.5 * dy },
+    { x: cx - dx, y: cy + 0.5 * dy },
+    { x: cx + dx, y: cy + 1.5 * dy },
+  ];
+};
+
 // Where everything rests, in px from the centre of the pinned stage.
 function layout(vw: number, vh: number, headH: number) {
   const top = headH + 14;
@@ -63,11 +80,13 @@ function layout(vw: number, vh: number, headH: number) {
     const y0 = top + (avail - (logoH + 18 + clusterH)) / 2 - vh / 2;
     return { r, rest: honeycomb(r, 0, y0 + logoH + 18 + clusterH / 2), logoX: 0, logoY: y0 + logoH / 2, logoW: logoH / LOGO_RATIO };
   }
-  // Wide screens: logo on the left half, honeycomb on the right half.
+  // Wide screens: small logo on the left half, the cascade on the right half.
   const W = Math.min(vw - 96, 1200);
-  const r = Math.min((W / 2 - 12) / (SQ3 * (GAP + 1)), avail / (3 * GAP + 2), 175);
-  const cy = top + avail / 2 - vh / 2;
-  return { r, rest: honeycomb(r, W / 4, cy), logoX: -W / 4, logoY: cy, logoW: Math.min(W * 0.3, (avail * 0.7) / LOGO_RATIO, 380) };
+  const wTop = headH + 18; // room for the 8px float under the header
+  const wAvail = vh - wTop - 14; // the hint sits under the logo here, not under the cards
+  const r = Math.min((W * 0.6 - 24) / CASCADE_W, wAvail / CASCADE_H, 175);
+  const cy = wTop + wAvail / 2 - vh / 2;
+  return { r, rest: cascade(r, W * 0.44 - (CASCADE_W * r) / 2, cy), logoX: -W / 4, logoY: cy, logoW: Math.min(W * 0.19, (avail * 0.42) / LOGO_RATIO, 240) };
 }
 
 export default function HeroStage() {
@@ -86,6 +105,7 @@ export default function HeroStage() {
     const pin = seq?.querySelector<HTMLElement>(".seq-pin");
     if (!seq || !logo || !pin) return;
     const cards = Array.from(seq.querySelectorAll<HTMLElement>(".orbit-card"));
+    cards.forEach((el, i) => el.style.setProperty("--i", String(i))); // staggers the idle float
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let geo = layout(1, 1, 0);
     let vh = 1;
@@ -101,12 +121,14 @@ export default function HeroStage() {
       const logoX = mix(0, geo.logoX, settle);
       logo.style.transform = `translate(-50%, -50%) translate(${logoX.toFixed(1)}px, ${logoY.toFixed(1)}px) scale(${(mix(startW, geo.logoW, settle) / 290).toFixed(3)})`;
 
-      // Hexagons fade in one after another, in order, each rising slightly into place.
+      // Hexagons come out of the logo one after another: each starts small behind it and travels to its place.
       cards.forEach((el, i) => {
         const t = smooth((g - 0.3 - i * 0.13) / 0.3);
         const blur = (1 - t) * 6;
-        el.style.transform = `translate(-50%, -50%) translate3d(${geo.rest[i].x.toFixed(1)}px, ${(geo.rest[i].y + (1 - t) * 36).toFixed(1)}px, 0) scale(${mix(0.9, 1, t).toFixed(3)})`;
-        el.style.opacity = t.toFixed(3);
+        const x = mix(logoX, geo.rest[i].x, t);
+        const y = mix(logoY, geo.rest[i].y, t);
+        el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${mix(0.35, 1, t).toFixed(3)})`;
+        el.style.opacity = smooth(t / 0.4).toFixed(3);
         el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none";
         el.tabIndex = g >= 0.98 ? 0 : -1;
       });
@@ -127,11 +149,36 @@ export default function HeroStage() {
       startTop = Math.max(1, seq.getBoundingClientRect().top + window.scrollY);
       const headH = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 77;
       geo = layout(pin.clientWidth, vh, headH);
+      seq.style.setProperty("--hint-x", `${geo.logoX.toFixed(1)}px`); // the hint sits under the logo
       seq.style.setProperty("--card-w", `${(SQ3 * geo.r).toFixed(1)}px`);
       seq.style.setProperty("--card-h", `${(2 * geo.r).toFixed(1)}px`);
-      seq.toggleAttribute("data-compact", geo.r < 125); // small hexagons: icon and title only
+      seq.toggleAttribute("data-compact", geo.r < 108); // small hexagons: icon and title only
       schedule();
     };
+
+    // Tilt: a settled hexagon leans towards the pointer and a soft shine follows it. Mouse only, never with reduced motion.
+    const canTilt = !reduce && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const onMove = (e: PointerEvent) => {
+      const el = e.currentTarget as HTMLElement;
+      if (!seq.hasAttribute("data-ready")) return;
+      const b = el.getBoundingClientRect();
+      const px = (e.clientX - b.left) / b.width; // 0..1
+      const py = (e.clientY - b.top) / b.height;
+      const dx = px * 2 - 1;
+      const dy = py * 2 - 1;
+      el.style.rotate = `${(-dy).toFixed(3)} ${dx.toFixed(3)} 0 ${(Math.min(1, Math.hypot(dx, dy)) * 10).toFixed(2)}deg`;
+      el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+      el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+    };
+    const onLeave = (e: PointerEvent) => {
+      (e.currentTarget as HTMLElement).style.rotate = "";
+    };
+    if (canTilt) {
+      cards.forEach((el) => {
+        el.addEventListener("pointermove", onMove);
+        el.addEventListener("pointerleave", onLeave);
+      });
+    }
 
     measure();
     window.addEventListener("scroll", schedule, { passive: true });
@@ -140,6 +187,10 @@ export default function HeroStage() {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", measure);
+      cards.forEach((el) => {
+        el.removeEventListener("pointermove", onMove);
+        el.removeEventListener("pointerleave", onLeave);
+      });
     };
   }, []);
 
