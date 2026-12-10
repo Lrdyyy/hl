@@ -507,3 +507,19 @@ button.btn { cursor: pointer; }
 
 /* Wide screens: the hint sits under the logo (HeroStage.tsx sets --hint-x), leaving the right side to the cards. */
 .seq-hint { translate: var(--hint-x, 0) 0; }
+
+/* Contact pop-up (ContactButton.tsx) */
+.contact-dialog { width: min(420px, calc(100vw - 32px)); }
+.contact-dialog .svc-body { position: relative; }
+.contact-dialog[open] { animation: dialog-in 250ms cubic-bezier(0.32, 0.72, 0, 1); }
+.contact-dialog[open]::backdrop { animation: backdrop-in 250ms ease; }
+@keyframes dialog-in { from { opacity: 0; scale: 0.97; } }
+@keyframes backdrop-in { from { opacity: 0; } }
+.dialog-x { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: #C3C8CE; cursor: pointer; }
+.dialog-x:hover { background: rgba(191, 215, 234, 0.1); color: var(--hl-bone); }
+.dialog-x:focus-visible { outline: 2px solid var(--hl-bone); outline-offset: 2px; }
+.contact-choices { display: grid; gap: 12px; margin-top: 24px; }
+.contact-choice { width: 100%; justify-content: center; gap: 10px; }
+.contact-choice.is-pending { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+.contact-choice small { font-size: 11px; opacity: 0.8; text-transform: none; letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) { .contact-dialog[open], .contact-dialog[open]::backdrop { animation: none; } }

@@ -1,6 +1,7 @@
 import HeroStage from "./HeroStage";
 import ScrollReveal from "./ScrollReveal";
 import TimelineDraw from "./TimelineDraw";
+import ContactButton from "./ContactButton";
 
 const contact = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null,
@@ -86,7 +87,7 @@ export default function Home() {
             <ul className="nav">
               <li><a href="#services">Services</a></li>
               <li><a href="#process">How we work</a></li>
-              <li><a className="btn btn--primary btn--sm" href="#contact">Contact</a></li>
+              <li><ContactButton email={contact.email} whatsapp={contact.whatsapp} /></li>
             </ul>
           </nav>
         </div>
